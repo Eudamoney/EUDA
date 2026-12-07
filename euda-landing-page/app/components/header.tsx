@@ -54,6 +54,15 @@ export function Header() {
                             icon={<Icon name="landmark" size={16} />}
                             onClick={() => (window.location.href = calculatorHref)}
                         />
+                        {market.contractReview && (
+                            <MenuItem
+                                label={t("contractReview")}
+                                icon={<Icon name="file-check" size={16} />}
+                                trailing={t("comingSoon")}
+                                className="eu-menu-soon"
+                                onClick={() => (window.location.href = localePath(market, locale, "/contract-review"))}
+                            />
+                        )}
                     </MenuDropdown>
                     <a className="eu-nav__link" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
                         {t("community")}

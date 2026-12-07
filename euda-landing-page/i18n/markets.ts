@@ -18,6 +18,8 @@ export interface Market {
     taxCalculatorPath: string;
     /** Key in messages nav.* for the Tools menu item. */
     taxCalculatorLabel: "taxCalculatorSpain" | "taxCalculatorUk";
+    /** The rental contract review (/contract-review): Spain only until a UK law set exists. */
+    contractReview: boolean;
 }
 
 export const MARKETS: Record<MarketId, Market> = {
@@ -29,6 +31,7 @@ export const MARKETS: Record<MarketId, Market> = {
         currency: "EUR",
         taxCalculatorPath: "/tax-calculator/spain",
         taxCalculatorLabel: "taxCalculatorSpain",
+        contractReview: true,
     },
     uk: {
         id: "uk",
@@ -38,6 +41,7 @@ export const MARKETS: Record<MarketId, Market> = {
         currency: "GBP",
         taxCalculatorPath: "/tax-calculator/uk",
         taxCalculatorLabel: "taxCalculatorUk",
+        contractReview: false,
     },
 };
 

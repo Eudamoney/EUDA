@@ -55,7 +55,9 @@
         "about": "Nosotros",
         "joinWaitlist": "Apúntate",
         "themeToLight": "Cambiar a modo claro",
-        "themeToDark": "Cambiar a modo oscuro"
+        "themeToDark": "Cambiar a modo oscuro",
+        "contractReview": "Revisa tu contrato de alquiler",
+        "comingSoon": "(próximamente)"
     },
     "footer": {
         "terms": "Términos",
@@ -122,6 +124,13 @@
                     "heading": "Cuánto tiempo los conservamos",
                     "body": [
                         "[Conservamos tus datos hasta que nos pidas eliminarlos, o durante [plazo] tras el lanzamiento, lo que ocurra antes.]"
+                    ]
+                },
+                {
+                    "heading": "Revisión de contratos",
+                    "body": [
+                        "Si usas la revisión de contratos, el contrato que subes se envía a Anthropic, nuestro proveedor de IA, para leerlo y revisarlo. No lo guardamos y, según las condiciones de la API de Anthropic, no se usa para entrenar modelos de IA. El informe que ves no incluye datos personales y no guardamos ninguna copia. [Plazo de conservación de Anthropic y garantías de transferencia para este tratamiento: pendiente de confirmar.]",
+                        "Para evitar abusos, contamos cuántas revisiones hace cada visitante al día, usando un resumen cifrado (hash) de su dirección IP, nunca la dirección en sí. Los recuentos se eliminan tras [plazo]."
                     ]
                 },
                 {
@@ -192,5 +201,92 @@
                 }
             ]
         }
+    },
+    "review": {
+        "metaTitle": "Revisa tu contrato de alquiler — EUDA",
+        "metaDescription": "Sube tu contrato de alquiler y descubre qué es justo, qué va contra la ley y qué hacer. Gratis, revisado con la LAU.",
+        "eyebrow": "Herramienta gratuita · España",
+        "title": "Revisa tu contrato de alquiler.",
+        "lead": "Sube tu contrato y descubre, en un minuto, qué es justo, qué va contra la ley y qué puedes hacer. Revisado con la Ley de Arrendamientos Urbanos (LAU).",
+        "uploadLabel": "Tu contrato",
+        "uploadHelp": "Un PDF, o hasta 6 fotos de las páginas · máx. 4 MB",
+        "uploadPrompt": "Arrastra aquí tu contrato o búscalo",
+        "remove": "Quitar",
+        "privacyNote": "No guardamos tu contrato. Se envía a nuestro proveedor de IA (Anthropic) para leerlo y después se elimina; nunca se usa para entrenar IA. El informe no incluye tus datos personales.",
+        "privacyLink": "Política de privacidad",
+        "submit": "Revisar mi contrato",
+        "working": "Leyendo tu contrato…",
+        "workingBody": "Suele tardar menos de un minuto. No cierres esta página.",
+        "notAdvice": "Es una revisión automática, no asesoramiento legal. Para algo importante, consulta con un abogado o con la oficina de vivienda de tu ayuntamiento.",
+        "errors": {
+            "no_file": "Primero elige tu contrato.",
+            "file_type": "Sube un PDF, o fotos (JPG, PNG o WebP). No las dos cosas.",
+            "too_many_images": "Hasta 6 fotos a la vez. Para contratos más largos, sube un PDF.",
+            "too_large": "Pesa más de 4 MB. Prueba con un PDF más pequeño o con fotos de menor resolución.",
+            "limit_visitor": "Ya has usado las revisiones gratuitas de hoy. Vuelve a intentarlo mañana.",
+            "limit_site": "Hemos llegado al límite de revisiones gratuitas de hoy. Vuelve a intentarlo mañana.",
+            "not_configured": "La revisión de contratos aún no está activada. Vuelve a intentarlo pronto.",
+            "declined": "No hemos podido revisar este documento. Comprueba que es un contrato de alquiler e inténtalo de nuevo.",
+            "unreadable": "No hemos podido leer el archivo. Prueba con un PDF o unas fotos más nítidas.",
+            "incomplete": "La revisión no ha terminado. Inténtalo de nuevo.",
+            "busy": "Ahora mismo hay mucha demanda. Inténtalo de nuevo en un minuto.",
+            "failed": "Algo ha fallado. Inténtalo de nuevo."
+        },
+        "reportTitle": "La revisión de tu contrato",
+        "verdict": {
+            "looks_fair": "Parece justo",
+            "some_concerns": "Algunos puntos a revisar",
+            "serious_concerns": "Problemas importantes"
+        },
+        "leaseType": {
+            "primary_residence": "Vivienda habitual",
+            "temporary": "Alquiler de temporada",
+            "room": "Alquiler de habitación",
+            "non_residential": "No es un alquiler de vivienda",
+            "unknown": "Tipo no claro"
+        },
+        "notContractTitle": "Esto no parece un contrato de alquiler",
+        "keyTermsTitle": "Datos clave",
+        "terms": {
+            "monthlyRent": "Renta mensual",
+            "deposit": "Fianza",
+            "extraGuarantees": "Garantías adicionales",
+            "startDate": "Fecha de inicio",
+            "duration": "Duración",
+            "rentUpdate": "Subidas de la renta",
+            "tenantPays": "Pagas tú",
+            "agencyFees": "Te cobran gastos de agencia",
+            "noticeToLeave": "Salir antes de tiempo",
+            "region": "Comunidad autónoma",
+            "months": "{n} meses",
+            "yes": "Sí",
+            "no": "No",
+            "notStated": "No indicado"
+        },
+        "findingsTitle": "Lo que hemos encontrado",
+        "noFindings": "No hay nada que destaque como injusto.",
+        "severity": {
+            "illegal": "Contra la ley",
+            "high_risk": "Riesgo alto",
+            "negotiate": "Para negociar",
+            "missing": "Falta"
+        },
+        "clause": "En tu contrato",
+        "law": "Ley",
+        "whatToDo": "Qué hacer",
+        "changesTitle": "Cambios sugeridos",
+        "changeReason": "Por qué",
+        "questionsTitle": "Preguntas para tu casero",
+        "evidenceTitle": "Guarda estos documentos",
+        "beyondTitle": "Fuera de esta revisión",
+        "print": "Imprimir o guardar",
+        "again": "Revisar otro contrato",
+        "howTitle": "Cómo funciona",
+        "how1Title": "Sube",
+        "how1Body": "Un PDF o fotos de tu contrato. Sin registrarte.",
+        "how2Title": "Lo revisamos",
+        "how2Body": "La IA lee cada cláusula y la compara con la LAU, el índice de actualización de rentas y sentencias clave del Tribunal Supremo.",
+        "how3Title": "Recibes un plan",
+        "how3Body": "Qué es justo, qué va contra la ley, qué preguntar a tu casero y qué guardar."
     }
 }

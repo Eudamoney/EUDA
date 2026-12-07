@@ -55,7 +55,9 @@
         "about": "About",
         "joinWaitlist": "Join Waitlist",
         "themeToLight": "Switch to light mode",
-        "themeToDark": "Switch to dark mode"
+        "themeToDark": "Switch to dark mode",
+        "contractReview": "Check your rental contract",
+        "comingSoon": "(coming soon)"
     },
     "footer": {
         "terms": "Terms",
@@ -122,6 +124,13 @@
                     "heading": "How long we keep it",
                     "body": [
                         "[We keep waitlist details until you ask us to remove them, or for [period] after launch, whichever comes first.]"
+                    ]
+                },
+                {
+                    "heading": "Contract review",
+                    "body": [
+                        "If you use the contract review, the contract you upload is sent to Anthropic, our AI provider, to be read and checked. We don't store it, and under Anthropic's terms for its API it isn't used to train AI models. The report you see leaves out personal details, and we don't keep a copy. [Anthropic's retention period and the transfer safeguards for this processing: to confirm.]",
+                        "To limit misuse, we count how many reviews each visitor runs per day, using a one-way hash of their IP address rather than the address itself. The counts are deleted after [period]."
                     ]
                 },
                 {
@@ -192,5 +201,92 @@
                 }
             ]
         }
+    },
+    "review": {
+        "metaTitle": "Check your rental contract — EUDA",
+        "metaDescription": "Upload your Spanish rental contract and see what's fair, what's against the law, and what to do. Free, checked against the LAU.",
+        "eyebrow": "Free tool · Spain",
+        "title": "Check your rental contract.",
+        "lead": "Upload your contract and see, in about a minute, what's fair, what's against the law and what to do about it. Checked against Spain's tenancy law (LAU).",
+        "uploadLabel": "Your contract",
+        "uploadHelp": "One PDF, or up to 6 photos of the pages · max 4 MB",
+        "uploadPrompt": "Drag your contract here or browse",
+        "remove": "Remove",
+        "privacyNote": "We don't keep your contract. It's sent to our AI provider (Anthropic) to be read, then deleted, and it's never used to train AI. Personal details are left out of the report.",
+        "privacyLink": "Privacy policy",
+        "submit": "Check my contract",
+        "working": "Reading your contract…",
+        "workingBody": "This usually takes under a minute. Keep this page open.",
+        "notAdvice": "This is an automated check, not legal advice. For anything serious, talk to a lawyer (abogado) or your local tenants' office.",
+        "errors": {
+            "no_file": "Choose your contract first.",
+            "file_type": "Upload one PDF, or photos (JPG, PNG or WebP). Not both.",
+            "too_many_images": "Up to 6 photos at a time. For longer contracts, upload a PDF.",
+            "too_large": "That's over 4 MB. Try a smaller PDF, or lower-resolution photos.",
+            "limit_visitor": "You've used today's free checks. Try again tomorrow.",
+            "limit_site": "We've reached today's limit for free checks. Please try again tomorrow.",
+            "not_configured": "The contract check isn't switched on yet. Please try again soon.",
+            "declined": "We couldn't review this document. Check it's a rental contract and try again.",
+            "unreadable": "We couldn't read this file. Try a clearer PDF or photos.",
+            "incomplete": "The review didn't finish. Please try again.",
+            "busy": "We're busy right now. Please try again in a minute.",
+            "failed": "Something went wrong. Please try again."
+        },
+        "reportTitle": "Your contract review",
+        "verdict": {
+            "looks_fair": "Looks fair",
+            "some_concerns": "Some concerns",
+            "serious_concerns": "Serious concerns"
+        },
+        "leaseType": {
+            "primary_residence": "Primary residence (vivienda habitual)",
+            "temporary": "Temporary lease (temporada)",
+            "room": "Room rental",
+            "non_residential": "Not a home lease",
+            "unknown": "Type unclear"
+        },
+        "notContractTitle": "This doesn't look like a rental contract",
+        "keyTermsTitle": "Key terms",
+        "terms": {
+            "monthlyRent": "Monthly rent",
+            "deposit": "Deposit (fianza)",
+            "extraGuarantees": "Extra guarantees",
+            "startDate": "Start date",
+            "duration": "Duration",
+            "rentUpdate": "Rent increases",
+            "tenantPays": "You pay",
+            "agencyFees": "Agency fees charged to you",
+            "noticeToLeave": "Leaving early",
+            "region": "Region",
+            "months": "{n} months",
+            "yes": "Yes",
+            "no": "No",
+            "notStated": "Not stated"
+        },
+        "findingsTitle": "What we found",
+        "noFindings": "Nothing that stands out as unfair.",
+        "severity": {
+            "illegal": "Against the law",
+            "high_risk": "High risk",
+            "negotiate": "Worth negotiating",
+            "missing": "Missing"
+        },
+        "clause": "In your contract",
+        "law": "Law",
+        "whatToDo": "What to do",
+        "changesTitle": "Suggested changes",
+        "changeReason": "Why",
+        "questionsTitle": "Questions to ask your landlord",
+        "evidenceTitle": "Keep these records",
+        "beyondTitle": "Not covered by this check",
+        "print": "Print or save",
+        "again": "Check another contract",
+        "howTitle": "How it works",
+        "how1Title": "Upload",
+        "how1Body": "A PDF or photos of your contract. Nothing to sign up for.",
+        "how2Title": "We check it",
+        "how2Body": "AI reads every clause and compares it with the LAU, the rent-increase index and key Supreme Court rulings.",
+        "how3Title": "You get a plan",
+        "how3Body": "What's fair, what's against the law, what to ask your landlord and what to keep."
     }
 }
