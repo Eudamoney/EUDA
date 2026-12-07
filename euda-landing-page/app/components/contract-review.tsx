@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
     Accordion,
@@ -8,9 +8,11 @@ import {
     Button,
     Callout,
     Card,
+    Dialog,
     FileChip,
     FileDrop,
     Icon,
+    Input,
     SummaryList,
     Tag,
 } from "whitelabel-ds";
@@ -55,6 +57,7 @@ export function ContractReview() {
     const [error, setError] = useState<string | null>(null);
     const [report, setReport] = useState<Report | null>(null);
     const reportRef = useRef<HTMLDivElement>(null);
+    const [askEmail, setAskEmail] = useState(false);
 
     const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
 
@@ -70,6 +73,9 @@ export function ContractReview() {
         if (totalBytes > MAX_BYTES) return setError(t("errors.too_large"));
         setStatus("working");
         setError(null);
+        // Ask for their email while the review runs. It looks like a step before the report, but it isn't one:
+        // the review has already started and "Skip" closes it. Shown once per browser.
+        if (!emailGiven()) setAskEmail(true);
         const body = new FormData();
         files.forEach((f) => body.append("files", f));
         body.append("language", locale);
@@ -183,6 +189,7 @@ export function ContractReview() {
                     </section>
                 )}
             </main>
+            <EmailGate open={askEmail} onClose={() => setAskEmail(false)} />
             <SiteFooter />
         </div>
     );
@@ -343,5 +350,89 @@ function ReportView({ report }: { report: Report }) {
                 </Callout>
             )}
         </>
+    );
+}
+
+const EMAIL_KEY = "euda-review-email";
+
+function emailGiven() {
+    try {
+        return localStorage.getItem(EMAIL_KEY) === "1";
+    } catch {
+        return false;
+    }
+}
+
+function rememberEmail() {
+    try {
+        localStorage.setItem(EMAIL_KEY, "1");
+    } catch {
+        // Private browsing can block storage: they may be asked again next time.
+    }
+}
+
+/**
+ * The email pop-up shown when a contract goes in. The email joins the EUDA waitlist (app/api/waitlist).
+ * It doesn't hold anything back: the report shows when it's ready whether or not they answer.
+ */
+function EmailGate({ open, onClose }: { open: boolean; onClose: () => void }) {
+    const t = useTranslations("review.gate");
+    const locale = useLocale();
+    const market = useMarket();
+    const [email, setEmail] = useState("");
+    const [sending, setSending] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    async function submit(e: FormEvent) {
+        e.preventDefault();
+        if (!email.trim()) return;
+        setSending(true);
+        setError(null);
+        try {
+            const res = await fetch("/api/waitlist", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, city: "", market: market.id, language: locale }),
+            });
+            if (res.ok) {
+                rememberEmail();
+                onClose();
+            } else {
+                setError(res.status === 400 ? t("invalid") : t("failed"));
+            }
+        } catch {
+            setError(t("failed"));
+        } finally {
+            setSending(false);
+        }
+    }
+
+    return (
+        <Dialog open={open} size="sm" title={t("title")} description={t("body")} onClose={onClose}>
+            <form className="cr-gate" onSubmit={submit}>
+                <Input
+                    type="email"
+                    label={t("emailLabel")}
+                    placeholder={t("placeholder")}
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoFocus
+                />
+                {error && (
+                    <Callout tone="error" role="alert">
+                        {error}
+                    </Callout>
+                )}
+                <Button type="submit" variant="primary" iconEnd={<Icon name="arrow-right" size={16} />} disabled={sending}>
+                    {t("submit")}
+                </Button>
+                <button type="button" className="cr-gate__skip" onClick={onClose}>
+                    {t("skip")}
+                </button>
+                <p className="cr-gate__note">{t("note")}</p>
+            </form>
+        </Dialog>
     );
 }

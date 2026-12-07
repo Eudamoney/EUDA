@@ -3,12 +3,13 @@ import { BlobNotFoundError, get, put } from "@vercel/blob";
 
 /**
  * Daily limits for the contract review, so the public tool can't run up the AI bill:
- * a few reviews per visitor (by a hash of their IP address, never the address itself) and a cap for the
+ * up to 20 reviews per visitor (by a hash of their IP address, never the address itself) and a cap for the
  * whole site. Counts live in the project's Blob store under ratelimit/contract-review/<day>/ and simply
- * stop mattering the next day. Tune with CONTRACT_REVIEW_PER_VISITOR and CONTRACT_REVIEW_PER_DAY.
+ * stop mattering the next day. A "visitor" is a network, so an office or a household shares one count:
+ * keep it generous. Tune with CONTRACT_REVIEW_PER_VISITOR and CONTRACT_REVIEW_PER_DAY.
  * Two requests landing in the same instant can both pass; that's fine for a cost guard.
  */
-const PER_VISITOR = Number(process.env.CONTRACT_REVIEW_PER_VISITOR ?? 3);
+const PER_VISITOR = Number(process.env.CONTRACT_REVIEW_PER_VISITOR ?? 20);
 const PER_DAY = Number(process.env.CONTRACT_REVIEW_PER_DAY ?? 200);
 
 async function readCount(pathname: string): Promise<number> {

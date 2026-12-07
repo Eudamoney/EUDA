@@ -289,6 +289,17 @@
         "how2Body": "La IA lee cada cláusula y la compara con la LAU, el índice de actualización de rentas y sentencias clave del Tribunal Supremo.",
         "how3Title": "Recibes un plan",
         "how3Body": "Qué es justo, qué va contra la ley, qué preguntar a tu casero y qué guardar.",
-        "shareText": "Revisa gratis tu contrato de alquiler con EUDA 🇪🇸"
+        "shareText": "Revisa gratis tu contrato de alquiler con EUDA 🇪🇸",
+        "gate": {
+            "title": "¿A dónde te enviamos el informe?",
+            "body": "Estamos revisando tu contrato. Deja tu email para recibir el informe y unirte a EUDA, la plataforma que hace que tu alquiler cuente.",
+            "emailLabel": "Email",
+            "placeholder": "tu@email.com",
+            "submit": "Continuar a mi informe",
+            "skip": "Ahora no",
+            "note": "Sin spam. Puedes darte de baja cuando quieras.",
+            "invalid": "Introduce un email válido.",
+            "failed": "Algo ha fallado. Inténtalo de nuevo."
+        }
     }
 }
