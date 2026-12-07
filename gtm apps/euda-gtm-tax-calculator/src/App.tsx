@@ -1,37 +1,25 @@
-import { useState, useMemo, useEffect } from 'react';
-import {
-  Share2,
-  PieChart as PieChartIcon,
-  Wallet,
-  LayoutGrid,
-  BarChart3,
-  ArrowLeft,
-  ChevronDown,
-  ChevronUp,
-  Info,
-  Globe,
-  MessageCircle
-} from 'lucide-react';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import type { CSSProperties, FormEvent, ReactNode } from 'react';
 import { loadLocale } from 'wuchale/load-utils';
-import { EmailModal } from './components/EmailModal';
-
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-  PieChart,
-  Pie,
-} from 'recharts';
-import type { SpendingCategory, TaxBreakdown } from './lib/taxCalculations';
+  Accordion,
+  AnimatedNumber,
+  AppFooter,
+  AppHeader,
+  Button,
+  Card,
+  Dialog,
+  DonutChart,
+  Icon,
+  Input,
+  SegmentedControl,
+  Toast,
+} from 'whitelabel-ds';
+import type { SpendingCategory, TaxBreakdown, IRPFBracketResult } from './lib/taxCalculations';
 import { COUNTRIES, countryFromPath } from './lib/countries';
 import type { CountryId } from './lib/countries';
 import { EMPLOYEE_NI, EMPLOYER_NI, SELF_EMPLOYED_NI, UK_TAX_YEAR } from './lib/ukTax';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { Wordmark } from './components/Wordmark';
 
 // @ts-ignore - Wuchale generated loader has no type declarations
 import { getRuntime } from './locales/main.loader.js';
@@ -43,23 +31,19 @@ const _w_runtime_ = getRuntime();
 /** Module-level locale tracker */
 let _currentLocale = 'en';
 
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
-
 /**
- * Translation helper: for dynamic content (spending data), uses the hardcoded
- * Spanish map. For static UI strings, Wuchale transforms the call at build time.
+ * Translation helper: English text in, Spanish out when the page is in Spanish (translations-es.json holds
+ * every string, UI and spending data alike). The UK calculator is English only.
  * @ts-ignore */
 let _ = (s: string): string => {
-  // For dynamic content (spending data), use the hardcoded translation map
   if (_currentLocale === 'es') {
     const translated = (spendingTranslationsEs as Record<string, string>)[s];
     if (translated) return translated;
   }
-  // For static UI strings transformed by Wuchale, or fallback
   return s;
 };
+
+const DISCORD_URL = 'https://discord.gg/wVpEAtb3';
 
 /** Whole-unit money in the country's currency, e.g. "€1,234" or "£1,234". */
 function formatMoney(symbol: string, value: number) {
@@ -72,6 +56,8 @@ const OTHER_COUNTRY: Record<CountryId, { id: CountryId; flag: string; label: str
   uk: { id: 'spain', flag: '🇪🇸', label: 'Spain' },
 };
 
+const order = (i: number) => ({ '--i': i }) as CSSProperties;
+
 export default function App() {
   const country = COUNTRIES[countryFromPath(window.location.pathname)];
   const money = (value: number) => formatMoney(country.currencySymbol, value);
@@ -81,10 +67,17 @@ export default function App() {
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('yearly');
   const [viewMode, setViewMode] = useState<'bar' | 'pie'>('bar');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [isExplainerOpen, setIsExplainerOpen] = useState(false);
   const [currentLocale, setCurrentLocale] = useState('en');
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const [hasShownModal, setHasShownModal] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
+
+  const showToast = (message: string) => {
+    setToast(message);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 4000);
+  };
 
   const breakdown = useMemo(() => {
     const val = parseFloat(amount) || 0;
@@ -112,793 +105,586 @@ export default function App() {
 
   const activeData = useMemo(() => {
     if (!selectedCategory) {
-      return breakdown.spending.map(s => ({
-        name: s.name,
-        value: s.amount,
-        percentage: (s.percentage * 100).toFixed(1),
-        hasSubcategories: s.subcategories.length > 0
-      }));
+      // Biggest first, so the darkest (top) bar is the biggest share.
+      return breakdown.spending
+        .map((s) => ({
+          name: s.name,
+          value: s.amount,
+          percentage: s.percentage * 100,
+          hasSubcategories: s.subcategories.length > 0,
+        }))
+        .sort((a, b) => b.percentage - a.percentage);
     }
-    const cat = breakdown.spending.find(s => s.name === selectedCategory);
-    return (cat?.subcategories || []).map(sub => ({
-      name: sub.name,
-      value: sub.amount,
-      percentage: (sub.percentage * 100).toFixed(1),
-      hasSubcategories: false
-    })).sort((a, b) => b.value - a.value);
+    const cat = breakdown.spending.find((s) => s.name === selectedCategory);
+    return (cat?.subcategories || [])
+      .map((sub) => ({ name: sub.name, value: sub.amount, percentage: sub.percentage * 100, hasSubcategories: false }))
+      .sort((a, b) => b.value - a.value);
   }, [breakdown, selectedCategory]);
 
-  // EUDA blue palette - using hex values for Recharts compatibility
-  const COLORS = [
-    '#1152d4', // EUDA primary blue
-    '#3b82f6', // Sky blue
-    '#6366f1', // Indigo
-    '#f59e0b', // Amber
-    '#0ea5e9', // Cyan
-    '#8b5cf6', // Violet
-    '#14b8a6', // Teal
-    '#ef4444', // Red
-    '#64748b', // Slate
-    '#22c55e', // Green
-  ];
+  // Bars are drawn against the biggest share, so the top category fills the track.
+  const maxShare = Math.max(...activeData.map((d) => d.percentage), 0.0001);
 
-  const handleShare = () => {
+  const handleShare = async () => {
     const text = country.shareText(breakdown.totalTax.toLocaleString(undefined, { maximumFractionDigits: 0 }));
     const url = window.location.href;
-
     if (navigator.share) {
-      navigator.share({ title: 'Tax Spend Calculator', text, url });
+      try {
+        await navigator.share({ title: 'Tax Spend Calculator', text, url });
+      } catch {
+        // The visitor closed the share sheet.
+      }
     } else {
-      navigator.clipboard.writeText(`${text} ${url}`);
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      showToast(_('Link copied'));
     }
   };
 
-  const handleBarClick = (data: any) => {
-    // Recharts pass the clicked object properties
-    if (data && data.name && !selectedCategory) {
-      const cat = breakdown.spending.find(s => s.name === data.name);
-      if (cat && cat.subcategories.length > 0) {
-        setSelectedCategory(data.name);
+  /** Joins the EUDA waitlist; the landing page's API stores the market and language with it. */
+  const joinWaitlist = async (email: string, city: string) => {
+    try {
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, city, market: country.id === 'uk' ? 'uk' : 'es', language: currentLocale }),
+      });
+      if (res.ok) {
+        showToast(_('Welcome to the waitlist! We will be in touch soon.'));
+        return true;
       }
+      const data = await res.json().catch(() => ({}));
+      showToast(data.error || _('Something went wrong. Please try again.'));
+    } catch (error) {
+      console.error('Waitlist error:', error);
+      showToast(_('Something went wrong. Please try again.'));
     }
+    return false;
   };
+
+  const worker = country.workers.find((w) => w.id === type);
+
+  const selected = selectedCategory ? breakdown.spending.find((s) => s.name === selectedCategory) : null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 pb-8 flex flex-col">
-      {/* Header */}
-      <header className="border-b border-border/40 bg-card/30 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <a href="/" className="flex items-center gap-4 hover:opacity-80 transition-opacity">
-              <img src={`${import.meta.env.BASE_URL}euda-wordmark.svg`} alt="EUDA" className="h-8 w-auto" />
-              <div className="w-px h-8 bg-border/40" />
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight">{_('Where do your taxes really go?')}</h1>
-                <span className="text-2xl" title={country.name}>{country.flag}</span>
-              </div>
+    <div className="tc-page">
+      <AppHeader
+        className="tc-header"
+        logo={<Wordmark />}
+        brandHref="/"
+        brandLabel="EUDA"
+        name={_('Tax calculator')}
+        mobile="menu"
+        end={
+          <nav className="tc-nav" aria-label={_('Tax calculator')}>
+            <a className="tc-nav__link" href={`/tax-calculator/${other.id}`}>
+              <span aria-hidden="true">{other.flag}</span>
+              {_(other.label)}
             </a>
-          </div>
-          <div className="flex items-center gap-3">
-            <a
-              href="https://discord.gg/wVpEAtb3"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden md:flex items-center gap-2 px-4 py-2 rounded-full border border-border/40 hover:bg-card/50 transition-all text-sm font-medium"
-            >
-              <MessageCircle size={16} className="text-[#5865F2]" />
+            {country.languages.length > 1 && (
+              <button
+                type="button"
+                className="tc-nav__link tc-link-reset"
+                style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
+                onClick={() => switchLocale(currentLocale === 'en' ? 'es' : 'en')}
+                title={currentLocale === 'en' ? 'Cambiar a español' : 'Switch to English'}
+              >
+                <Icon name="globe" size={16} />
+                {currentLocale === 'en' ? 'ES' : 'EN'}
+              </button>
+            )}
+            <a className="tc-nav__link" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
               {_('Join Community')}
             </a>
-            <a
-              href={`/tax-calculator/${other.id}`}
-              className="px-3 py-1.5 rounded-full border border-border/40 hover:bg-card/50 transition-all text-sm font-medium flex items-center gap-2"
-              title={`${other.label} calculator`}
-            >
-              <span aria-hidden="true">{other.flag}</span>
-              {other.label}
-            </a>
-            {country.languages.length > 1 && <button
-              onClick={() => switchLocale(currentLocale === 'en' ? 'es' : 'en')}
-              className="px-3 py-1.5 rounded-full border border-border/40 hover:bg-card/50 transition-all text-sm font-medium flex items-center gap-2"
-              title={currentLocale === 'en' ? "Change to Spanish" : "Cambiar a Inglés"}
-            >
-              <Globe size={14} />
-              {currentLocale === 'en' ? 'EN' : 'ES'}
-            </button>}
-            <button
-              onClick={handleShare}
-              className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground hover:opacity-90 transition-all shadow-sm font-medium text-sm"
-            >
-              <Share2 size={16} />
+            <Button variant="secondary" size="sm" iconStart={<Icon name="share-2" size={14} />} onClick={handleShare}>
               {_('Share Result')}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <EmailModal
-        isOpen={isEmailModalOpen}
-        onClose={() => setIsEmailModalOpen(false)}
-        translate={_}
-        onSubmit={async (email, city) => {
-          try {
-            const res = await fetch('/api/waitlist', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email, city }),
-            });
-            if (res.ok) {
-              alert(_('Welcome to the waitlist! We will be in touch soon.'));
-            } else {
-              const data = await res.json();
-              alert(data.error || _('Something went wrong. Please try again.'));
-            }
-          } catch (error) {
-            console.error('Waitlist error:', error);
-            alert(_('Something went wrong. Please try again.'));
-          }
-        }}
+            </Button>
+          </nav>
+        }
       />
 
-      <main className="max-w-6xl mx-auto px-6 py-12 space-y-12">
-        <div className="grid lg:grid-cols-12 gap-12">
+      <main className="tc-wrap">
+        {/* Hero */}
+        <section className="tc-hero">
+          <span className="tc-eyebrow tc-enter" style={order(0)}>
+            <span aria-hidden="true">{country.flag}</span>
+            {_(country.name)}
+          </span>
+          <h1 className="tc-h1 tc-enter" style={order(1)}>{_('Where do your taxes really go?')}</h1>
+          <p className="tc-lead tc-enter" style={order(2)}>{_('See exactly where your tax and social security contributions go.')}</p>
+        </section>
 
-          {/* Left Column: Inputs */}
-          <div className="lg:col-span-4 space-y-8">
-            <section className="space-y-6">
-              <div className="space-y-2">
-                <h2 className="text-2xl font-bold">{_('Calculate your impact')}</h2>
-                <p className="text-muted-foreground">{_('See exactly where your tax and social security contributions go.')}</p>
+        <div className="tc-grid">
+          {/* Left: inputs, result, how it's worked out */}
+          <div className="tc-stack">
+            <Card className="tc-inputs tc-enter" style={order(3)}>
+              <h2 className="tc-h3">{_('Calculate your impact')}</h2>
+              {/* Who you are, and whether the amount is per month or per year, on one row; the amount below. */}
+              <div className="tc-controls">
+                <SegmentedControl
+                  options={country.workers.map((w) => ({ value: w.id, label: _(w.label) }))}
+                  value={type}
+                  onChange={setType}
+                />
+                <SegmentedControl
+                  options={[
+                    { value: 'monthly', label: _('/ mo') },
+                    { value: 'yearly', label: _('/ yr') },
+                  ]}
+                  value={period}
+                  onChange={(v) => setPeriod(v as 'monthly' | 'yearly')}
+                />
               </div>
+              <Input
+                // Spain: "Your earnings" (translated); UK: "Salary before tax" or "Profit after expenses".
+                label={country.id === 'uk' ? (worker?.amountHint ?? '').replace('...', '') : _('Your earnings')}
+                type="number"
+                inputMode="decimal"
+                min={0}
+                size="lg"
+                prefix={country.currencySymbol}
+                placeholder={period === 'monthly' ? '2,500' : '30,000'}
+                value={amount}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setAmount(val);
+                  if (parseFloat(val) > 0 && !hasShownModal) {
+                    setIsEmailModalOpen(true);
+                    setHasShownModal(true);
+                  }
+                }}
+              />
+            </Card>
 
-              {/* Type Toggle */}
-              <div className="p-1 bg-muted rounded-2xl flex gap-1">
-                {country.workers.map((w) => (
-                  <button
-                    key={w.id}
-                    onClick={() => setType(w.id)}
-                    className={cn(
-                      "flex-1 py-3 px-4 rounded-xl text-sm font-semibold transition-all",
-                      type === w.id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
-                    )}
+            <Card className="tc-summary tc-enter" style={order(4)} aria-live="polite">
+              <div className="tc-summary__total">
+                <span className="tc-eyebrow">{_('Total Contribution')}</span>
+                <AnimatedNumber className="tc-summary__figure" value={breakdown.totalTax} format={money} />
+              </div>
+              <dl className="tc-rows">
+                <div className="tc-row">
+                  <dt>{_(country.labels.incomeTax)}</dt>
+                  <dd>{money(breakdown.incomeTax)}</dd>
+                </div>
+                <div className="tc-row">
+                  <dt>{_(country.labels.social)}</dt>
+                  <dd>{money(breakdown.social)}</dd>
+                </div>
+                <div className="tc-row tc-row--total">
+                  <dt>{_('Net Take Home')}</dt>
+                  <dd>{money(breakdown.net)}</dd>
+                </div>
+              </dl>
+            </Card>
+
+            <Accordion summary={_('How Your Contribution is Calculated')} className="tc-enter" style={order(5)}>
+              {country.id === 'uk' ? (
+                <UkExplainer breakdown={breakdown} worker={type} money={money} />
+              ) : (
+                <SpainExplainer breakdown={breakdown} worker={type} />
+              )}
+            </Accordion>
+          </div>
+
+          {/* Right: where it goes */}
+          <Card className="tc-chart tc-enter" style={order(4)}>
+            <div className="tc-chart__head">
+              <div className="tc-chart__titles">
+                {selected && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    iconStart={<Icon name="arrow-left" size={14} />}
+                    onClick={() => setSelectedCategory(null)}
+                    style={{ alignSelf: 'flex-start' }}
                   >
-                    {_(w.label)}
-                  </button>
-                ))}
-              </div>
-
-              {/* Amount Input */}
-              <div className="space-y-4">
-                <div className="relative group">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors">
-                    <Wallet size={20} />
-                  </div>
-                  <input
-                    type="number"
-                    value={amount}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setAmount(val);
-                      if (parseFloat(val) > 0 && !hasShownModal) {
-                        setIsEmailModalOpen(true);
-                        setHasShownModal(true);
-                      }
-                    }}
-                    placeholder={_(country.workers.find((w) => w.id === type)?.amountHint ?? 'Earnings...')}
-                    className="w-full bg-card border-2 border-border/50 rounded-2xl py-6 pl-12 pr-28 text-2xl font-bold focus:border-primary focus:ring-0 transition-all outline-none"
-                  />
-                  <div className="absolute right-3 top-3 bottom-3 flex gap-1 bg-muted p-1 rounded-xl">
-                    <button
-                      onClick={() => setPeriod('monthly')}
-                      className={cn(
-                        "px-3 text-xs font-bold rounded-lg transition-all",
-                        period === 'monthly' ? "bg-card text-primary shadow-sm" : "text-muted-foreground"
-                      )}
-                    >
-                      {_('/ mo')}
-                    </button>
-                    <button
-                      onClick={() => setPeriod('yearly')}
-                      className={cn(
-                        "px-3 text-xs font-bold rounded-lg transition-all",
-                        period === 'yearly' ? "bg-card text-primary shadow-sm" : "text-muted-foreground"
-                      )}
-                    >
-                      {_('/ yr')}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Summary Card */}
-              <div className="bg-primary/5 border border-primary/20 rounded-3xl p-8 space-y-6">
-                <div className="flex justify-between items-baseline">
-                  <span className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{_('Total Contribution')}</span>
-                  <span className="text-4xl font-black text-primary">{money(breakdown.totalTax)}</span>
-                </div>
-                <div className="h-px bg-primary/20" />
-                <div className="space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground font-medium">{_(country.labels.incomeTax)}</span>
-                    <span className="font-bold">{money(breakdown.incomeTax)}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground font-medium">{_(country.labels.social)}</span>
-                    <span className="font-bold">{money(breakdown.social)}</span>
-                  </div>
-                </div>
-                <div className="pt-2">
-                  <div className="flex justify-between text-lg font-bold">
-                    <span className="text-foreground">{_('Net Take Home')}</span>
-                    <span className="text-success">{money(breakdown.net)}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Explainer Section - Collapsible */}
-              <div className="bg-muted/30 rounded-2xl overflow-hidden">
-                <button
-                  onClick={() => setIsExplainerOpen(!isExplainerOpen)}
-                  className="w-full p-6 flex items-center justify-between text-left hover:bg-muted/40 transition-colors"
-                >
-                  <h4 className="font-bold text-foreground flex items-center gap-2 text-sm">
-                    <Info size={16} className="text-primary" />
-                    {_('How Your Contribution is Calculated')}
-                  </h4>
-                  <div className="text-muted-foreground">
-                    {isExplainerOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-                  </div>
-                </button>
-
-                {isExplainerOpen && country.id === 'uk' && (
-                  <UkExplainer breakdown={breakdown} worker={type} money={money} />
+                    {_('Back to Overview')}
+                  </Button>
                 )}
-                {isExplainerOpen && country.id === 'spain' && (
-                  <div className="px-6 pb-6 space-y-5 text-sm">
-                    {type === 'autonomo' && breakdown.details ? (
-                      <div className="space-y-5">
-                        {/* Step-by-step calculation */}
-                        <div className="space-y-3">
-                          <p className="text-muted-foreground">
-                            <strong className="text-foreground">{_('Step 1: 7% Expense Deduction')}</strong>
-                          </p>
-                          <div className="bg-card/50 rounded-xl p-4 space-y-2 font-mono text-xs">
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">{_('Gross income')}</span>
-                              <span className="text-foreground">€{breakdown.gross.toLocaleString()}</span>
-                            </div>
-                            <div className="flex justify-between text-destructive/80">
-                              <span>{_('− 7% expense deduction')}</span>
-                              <span>−€{breakdown.details.expenseDeduction?.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                            </div>
-                            <div className="border-t border-border/30 pt-2 flex justify-between font-bold">
-                              <span className="text-foreground">{_('= Net yields')}</span>
-                              <span className="text-foreground">€{breakdown.details.netYields?.toLocaleString(undefined, { maximumFractionDigits: 0 })}/{_currentLocale === 'es' ? 'año' : 'yr'} (€{breakdown.details.monthlyNetYields?.toLocaleString(undefined, { maximumFractionDigits: 0 })}/{_currentLocale === 'es' ? 'mes' : 'mo'})</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* SS Breakdown - Tramo System */}
-                        <div className="space-y-3">
-                          <p className="text-muted-foreground">
-                            <strong className="text-foreground">{_('Step 2: Social Security Quota')}</strong>
-                            {breakdown.details.ssTramo && (
-                              <span className="ml-2 text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
-                                Tramo {breakdown.details.ssTramo.tramoNumber} • {_(breakdown.details.ssTramo.description)}
-                              </span>
-                            )}
-                          </p>
-                          <div className="bg-card/50 rounded-xl p-4 space-y-2 font-mono text-xs">
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">{_('Your income bracket')}</span>
-                              <span className="text-foreground">{_('Tramo')} {breakdown.details.ssTramo?.tramoNumber} {_('of')} 15</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">{_('Contribution base range')}</span>
-                              <span className="text-foreground">€{breakdown.details.ssTramo?.minBase.toLocaleString()} – €{breakdown.details.ssTramo?.maxBase.toLocaleString()}/{_currentLocale === 'es' ? 'mes' : 'mo'}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">{_('Your base (minimum)')}</span>
-                              <span className="text-foreground">€{breakdown.details.ssTramo?.chosenBase.toLocaleString()}/{_currentLocale === 'es' ? 'mes' : 'mo'}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">{_('Rate applied')}</span>
-                              <span className="text-foreground">31.4%</span>
-                            </div>
-                            <div className="border-t border-border/30 pt-2 flex justify-between font-bold">
-                              <span className="text-foreground">{_('= Monthly quota')}</span>
-                              <span className="text-primary">€{breakdown.details.ssTramo?.monthlyQuota.toLocaleString(undefined, { maximumFractionDigits: 0 })}/{_currentLocale === 'es' ? 'mes' : 'mo'}</span>
-                            </div>
-                            <div className="flex justify-between font-bold">
-                              <span className="text-foreground">{_('= Annual SS')}</span>
-                              <span className="text-foreground">€{breakdown.social.toLocaleString(undefined, { maximumFractionDigits: 0 })}/{_currentLocale === 'es' ? 'año' : 'yr'}</span>
-                            </div>
-                          </div>
-                          <p className="text-xs text-muted-foreground/70">
-                            💡 {_currentLocale === 'es' ? `La mayoría de los autónomos pagan la base mínima de su tramo. Puedes elegir una base más alta (hasta €${breakdown.details.ssTramo?.maxBase.toLocaleString()}/mes) para mejores prestaciones de jubilación.` : `Most autónomos pay the minimum base for their tramo. You can choose a higher base (up to €${breakdown.details.ssTramo?.maxBase.toLocaleString()}/mo) for better pension benefits.`}
-                          </p>
-                        </div>
-
-                        {/* IRPF Breakdown */}
-                        <div className="space-y-3">
-                          <p className="text-muted-foreground">
-                            <strong className="text-foreground">{_('Step 3: Income Tax (IRPF)')}</strong> — {_('Progressive brackets')}
-                          </p>
-                          <div className="bg-card/50 rounded-xl p-4 space-y-2 font-mono text-xs">
-                            <div className="flex justify-between text-muted-foreground/60 text-[10px] uppercase tracking-wider pb-1">
-                              <span>{_('Bracket')}</span>
-                              <span>{_('Rate')}</span>
-                              <span>{_('Taxable')}</span>
-                              <span>{_('Tax')}</span>
-                            </div>
-                            {breakdown.details.irpfBrackets.map((bracket, i) => (
-                              <div key={i} className="flex justify-between items-center">
-                                <span className="text-muted-foreground w-24">€{bracket.from.toLocaleString()}–€{bracket.to.toLocaleString()}</span>
-                                <span className="text-primary font-bold w-12 text-center">{(bracket.rate * 100).toFixed(0)}%</span>
-                                <span className="text-foreground w-20 text-right">€{bracket.taxableInBracket.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                                <span className="text-foreground w-20 text-right font-bold">€{bracket.taxPaid.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                              </div>
-                            ))}
-                            <div className="border-t border-border/30 pt-2 flex justify-between font-bold">
-                              <span className="text-foreground">{_('= Total IRPF')}</span>
-                              <span className="text-foreground">€{breakdown.incomeTax.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                            </div>
-                          </div>
-                          <p className="text-xs text-muted-foreground/70">
-                            {_('Taxable base:')} €{breakdown.details.netYields?.toLocaleString(undefined, { maximumFractionDigits: 0 })} ({_('net yields')}) − €{breakdown.social.toLocaleString(undefined, { maximumFractionDigits: 0 })} (SS) = €{breakdown.details.taxableBase.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="space-y-3 text-muted-foreground">
-                        <p>
-                          <strong className="text-foreground">{_("Your contribution is lower than what's really paid.")}</strong> {_("You pay 6.35% in Social Security, but your employer contributes an additional ~30% on top of your gross salary that doesn't appear on your payslip.")}
-                        </p>
-                        <p>
-                          {_('Your 6.35% breaks down as:')} <span className="text-foreground">4.7%</span> {_('for common contingencies,')} <span className="text-foreground">1.55%</span> {_('for unemployment, and')} <span className="text-foreground">0.1%</span> {_('for professional training.')}
-                        </p>
-                        {breakdown.details && (
-                          <div className="bg-card/50 rounded-xl p-4 space-y-2 font-mono text-xs mt-4">
-                            <div className="flex justify-between text-muted-foreground/60 text-[10px] uppercase tracking-wider pb-1">
-                              <span>{_('IRPF Bracket')}</span>
-                              <span>{_('Rate')}</span>
-                              <span>{_('Taxable')}</span>
-                              <span>{_('Tax')}</span>
-                            </div>
-                            {breakdown.details.irpfBrackets.map((bracket, i) => (
-                              <div key={i} className="flex justify-between items-center">
-                                <span className="text-muted-foreground w-24">€{bracket.from.toLocaleString()}–€{bracket.to.toLocaleString()}</span>
-                                <span className="text-primary font-bold w-12 text-center">{(bracket.rate * 100).toFixed(0)}%</span>
-                                <span className="text-foreground w-20 text-right">€{bracket.taxableInBracket.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                                <span className="text-foreground w-20 text-right font-bold">€{bracket.taxPaid.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                              </div>
-                            ))}
-                            <div className="border-t border-border/30 pt-2 flex justify-between font-bold">
-                              <span className="text-foreground">{_('= Total IRPF')}</span>
-                              <span className="text-foreground">€{breakdown.incomeTax.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
+                <h2 className="tc-h2">{selected ? _(selected.name) : _('Your Tax at work')}</h2>
+                <p className="tc-muted">
+                  {selected
+                    ? _('Specific breakdown of how your contributions are spent within {0}.').replace('{0}', _(selected.name))
+                    : _(country.spendingIntro).replace('{0}', breakdown.totalTax.toLocaleString(undefined, { maximumFractionDigits: 0 }))}
+                </p>
               </div>
-            </section>
+              <SegmentedControl
+                options={[
+                  { value: 'bar', label: _('Bar Chart') },
+                  { value: 'pie', label: _('Pie Chart') },
+                ]}
+                value={viewMode}
+                onChange={(v) => setViewMode(v as 'bar' | 'pie')}
+              />
+            </div>
 
-          </div>
-
-          {/* Right Column: Visualization */}
-          <div className="lg:col-span-8 space-y-8">
-
-            {/* Visual Breakdown */}
-            <section className="bg-card border border-border/50 rounded-[2.5rem] p-8 md:p-12 shadow-sm relative overflow-hidden flex flex-col min-h-[600px]">
-              <div className="absolute top-0 right-0 p-8 opacity-5">
-                <PieChartIcon size={200} />
-              </div>
-
-              <div className="relative z-10 space-y-8 flex-1 flex flex-col">
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                  <div className="space-y-4">
-                    {selectedCategory && (
-                      <button
-                        onClick={() => setSelectedCategory(null)}
-                        className="flex items-center gap-2 text-primary font-bold hover:gap-3 transition-all text-sm group"
-                      >
-                        <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-                        {_('Back to Overview')}
-                      </button>
-                    )}
-                    <div className="space-y-1">
-                      <h3 className="text-3xl font-bold">{selectedCategory ? _(selectedCategory) : _('Your Tax at work')}</h3>
-                      <p className="text-muted-foreground max-w-lg">
-                        {selectedCategory
-                          ? _(`Specific breakdown of how your contributions are spent within {0}.`).replace('{0}', _(selectedCategory))
-                          : _(country.spendingIntro).replace('{0}', breakdown.totalTax.toLocaleString(undefined, { maximumFractionDigits: 0 }))
-                        }
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Chart Toggle */}
-                  <div className="flex bg-muted p-1 rounded-xl w-fit h-fit shrink-0">
-                    <button
-                      onClick={() => setViewMode('bar')}
-                      className={cn(
-                        "p-2 rounded-lg transition-all",
-                        viewMode === 'bar' ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
-                      )}
-                      title={_('Bar Chart')}
-                    >
-                      <BarChart3 size={20} />
-                    </button>
-                    <button
-                      onClick={() => setViewMode('pie')}
-                      className={cn(
-                        "p-2 rounded-lg transition-all",
-                        viewMode === 'pie' ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"
-                      )}
-                      title={_('Pie Chart')}
-                    >
-                      <LayoutGrid size={20} />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="w-full">
-                  <ResponsiveContainer width="100%" height={400}>
-                    {viewMode === 'bar' ? (
-                      <BarChart
-                        data={activeData}
-                        layout="vertical"
-                        margin={{ left: 40, right: 30, top: 20 }}
-                      >
-                        <XAxis type="number" hide />
-                        <YAxis
-                          type="category"
-                          dataKey="name"
-                          axisLine={false}
-                          tickLine={false}
-                          width={120}
-                          tick={(props) => {
-                            const { x, y, payload } = props;
-                            return (
-                              <g transform={`translate(${x},${y})`}>
-                                <text
-                                  x={-10}
-                                  y={0}
-                                  dy={4}
-                                  textAnchor="end"
-                                  fill="var(--foreground)"
-                                  className="text-[11px] font-bold"
-                                >
-                                  {_(payload.value).length > 20 ? _(payload.value).substring(0, 17) + '...' : _(payload.value)}
-                                </text>
-                              </g>
-                            );
-                          }}
-                        />
-                        <Tooltip
-                          cursor={{ fill: 'var(--primary)', opacity: 0.05 }}
-                          content={({ active, payload }) => {
-                            if (active && payload && payload.length) {
-                              const p = payload[0].payload;
-                              return (
-                                <div className="bg-popover border border-border p-4 rounded-2xl shadow-2xl animate-in fade-in zoom-in duration-200">
-                                  <p className="font-bold text-sm mb-1">{_(String(payload[0].name ?? ''))}</p>
-                                  <p className="text-primary text-xl font-black mb-1">{money(Number(payload[0].value))}</p>
-                                  <p className="text-xs text-muted-foreground">{p.percentage}% {_('of your total tax')}</p>
-                                  {p.hasSubcategories && !selectedCategory && (
-                                    <p className="text-[10px] text-primary font-bold mt-2 uppercase tracking-tight">{_('Click to drill down')}</p>
-                                  )}
-                                </div>
-                              );
-                            }
-                            return null;
-                          }}
-                        />
-                        <Bar
-                          dataKey="value"
-                          radius={[0, 8, 8, 0]}
-                          barSize={selectedCategory ? 20 : 32}
-                          onClick={(data) => handleBarClick(data)}
-                          style={{ cursor: !selectedCategory ? 'pointer' : 'default' }}
+            {viewMode === 'bar' ? (
+              <ul className="tc-bars" role="list" key={selectedCategory ?? 'all'}>
+                {activeData.map((item, i) => {
+                  const content = (
+                    <>
+                      <span className="tc-bar__name">
+                        {_(item.name)}
+                        {item.hasSubcategories && <Icon name="chevron-right" size={14} />}
+                      </span>
+                      <span className="tc-bar__figure">
+                        {money(item.value)}
+                        <small>{item.percentage.toFixed(1)}%</small>
+                      </span>
+                      <span className="tc-bar__track" aria-hidden="true">
+                        <span className="tc-bar__fill" style={{ width: `${(item.percentage / maxShare) * 100}%` }} />
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={item.name} style={order(i)}>
+                      {item.hasSubcategories && !selectedCategory ? (
+                        <button
+                          type="button"
+                          className={'tc-bar' + (i === 0 ? ' tc-bar--top' : '')}
+                          onClick={() => setSelectedCategory(item.name)}
+                          aria-label={`${_(item.name)}: ${money(item.value)}, ${item.percentage.toFixed(1)}%. ${_('Click to drill down')}`}
                         >
-                          {activeData.map((_, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    ) : (
-                      <PieChart>
-                        <Pie
-                          data={activeData}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={selectedCategory ? 100 : 80}
-                          outerRadius={selectedCategory ? 140 : 120}
-                          paddingAngle={2}
-                          dataKey="value"
-                          stroke="none"
-                          onClick={(data) => handleBarClick(data)}
-                          style={{ cursor: !selectedCategory ? 'pointer' : 'default' }}
-                        >
-                          {activeData.map((_, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip
-                          content={({ active, payload }) => {
-                            if (active && payload && payload.length) {
-                              const p = payload[0].payload;
-                              return (
-                                <div className="bg-popover border border-border p-4 rounded-2xl shadow-2xl animate-in fade-in zoom-in duration-200">
-                                  <p className="font-bold text-sm mb-1">{_(String(payload[0].name ?? ''))}</p>
-                                  <p className="text-primary text-xl font-black mb-1">{money(Number(payload[0].value))}</p>
-                                  <p className="text-xs text-muted-foreground">{p.percentage}% {_('of total')}</p>
-                                </div>
-                              );
-                            }
-                            return null;
-                          }}
-                        />
-                      </PieChart>
-                    )}
-                  </ResponsiveContainer>
-                </div>
-
-                {!selectedCategory && (
-                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-auto">
-                    {activeData.slice(0, 4).map((item, i) => (
-                      <button
-                        key={item.name}
-                        onClick={() => setSelectedCategory(item.name)}
-                        className="flex items-center gap-4 p-4 rounded-2xl bg-muted/30 hover:bg-muted/50 transition-all text-left group"
-                      >
-                        <div className="w-1 h-8 rounded-full" style={{ backgroundColor: COLORS[i] }} />
-                        <div className="overflow-hidden">
-                          <p className="text-[10px] font-bold text-muted-foreground uppercase truncate">{_(item.name)}</p>
-                          <p className="text-lg font-black truncate">{money(Number(item.value))}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </section>
-          </div>
+                          {content}
+                        </button>
+                      ) : (
+                        <div className={'tc-bar' + (i === 0 ? ' tc-bar--top' : '')}>{content}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <DonutChart
+                key={selectedCategory ?? 'all'}
+                interactive
+                legend
+                size="md"
+                dataTable
+                look="ramp"
+                showValues
+                formatValue={money}
+                centerValue={money(selected ? selected.amount : breakdown.totalTax)}
+                centerLabel={_('Total')}
+                otherLabel={_('Other')}
+                graphLabel={_('Pie Chart')}
+                tableLabel={_('Table')}
+                rowLabel={_('Category / Subcategory')}
+                description={_(selected ? selected.name : 'Your Tax at work')}
+                data={activeData.map((d) => ({ label: _(d.name), value: Math.round(d.value * 100) / 100 }))}
+              />
+            )}
+          </Card>
         </div>
 
-        {/* Detailed Breakdown Table */}
-        <section className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-1">
-              <h2 className="text-2xl font-bold">{_('Full Spending Table')}</h2>
-              <p className="text-muted-foreground">{_(country.tableIntro)}</p>
-            </div>
+        {/* Full table */}
+        <section className="tc-section">
+          <div className="tc-section__head">
+            <h2 className="tc-h2">{_('Full Spending Table')}</h2>
+            <p className="tc-muted">{_(country.tableIntro)}</p>
           </div>
-
-          <div className="bg-card border border-border/50 rounded-3xl overflow-hidden shadow-sm">
-            <table className="w-full text-left border-collapse">
+          <Card className="tc-table-card">
+            <table className="tc-table">
               <thead>
-                <tr className="bg-muted/50 text-muted-foreground text-xs font-bold uppercase tracking-wider">
-                  <th className="px-8 py-4">{_('Category / Subcategory')}</th>
-                  <th className="px-8 py-4 text-right">{_('% of Total')}</th>
-                  <th className="px-8 py-4 text-right">{_('Contribution')}</th>
+                <tr>
+                  <th scope="col">{_('Category / Subcategory')}</th>
+                  <th scope="col">{_('% of Total')}</th>
+                  <th scope="col">{_('Contribution')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/30">
-                {breakdown.spending.map((cat, idx) => (
-                  <CategoryRow key={cat.name} category={cat} color={COLORS[idx % COLORS.length]} money={money} />
+              <tbody>
+                {breakdown.spending.map((cat) => (
+                  <CategoryRow key={cat.name} category={cat} money={money} />
                 ))}
               </tbody>
             </table>
-          </div>
+          </Card>
         </section>
 
-        {/* Lead Capture Section */}
-        <section className="bg-primary/5 border border-primary/20 rounded-[2.5rem] p-8 md:p-12 text-center space-y-8">
-          <div className="max-w-2xl mx-auto space-y-4">
-            <h2 className="text-3xl font-bold">{_("Lower next month's rent. Without moving.")}</h2>
-            <p className="text-muted-foreground">
+        {/* Lead capture */}
+        <section className="tc-section">
+          <div className="tc-cta">
+            <h2 className="tc-cta__title">{_("Lower next month's rent. Without moving.")}</h2>
+            <p className="tc-muted" style={{ maxWidth: '56ch' }}>
               {_('EUDA helps renters turn everyday spending, bill switching, and smart timing into automatic rent reductions. Be the first to know when we launch.')}
             </p>
+            <WaitlistForm className="tc-cta__form" submitLabel={_('Interested')} onJoin={joinWaitlist} />
           </div>
-
-          <form 
-            className="max-w-2xl mx-auto flex flex-col sm:flex-row gap-3" 
-            onSubmit={async (e) => { 
-                e.preventDefault(); 
-                const form = e.target as HTMLFormElement;
-                const emailInput = form.elements.namedItem('email') as HTMLInputElement;
-                const cityInput = form.elements.namedItem('city') as HTMLInputElement;
-                const emailVal = emailInput.value;
-                const cityVal = cityInput.value;
-
-                try {
-                  const res = await fetch('/api/waitlist', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: emailVal, city: cityVal }),
-                  });
-                  if (res.ok) {
-                    alert(_('Welcome to the waitlist! We will be in touch soon.'));
-                    emailInput.value = '';
-                    cityInput.value = '';
-                  } else {
-                    const data = await res.json();
-                    alert(data.error || _('Something went wrong. Please try again.'));
-                  }
-                } catch (error) {
-                  console.error('Waitlist error:', error);
-                  alert(_('Something went wrong. Please try again.'));
-                }
-            }}
-          >
-            <input
-              type="email"
-              name="email"
-              placeholder={_('Enter your email')}
-              required
-              className="flex-1 bg-card border-2 border-border/50 rounded-2xl px-6 py-4 focus:border-primary outline-none transition-all"
-            />
-            <input
-              type="text"
-              name="city"
-              placeholder={_('Enter your city')}
-              required
-              className="flex-1 bg-card border-2 border-border/50 rounded-2xl px-6 py-4 focus:border-primary outline-none transition-all"
-            />
-            <button
-              type="submit"
-              className="px-8 py-4 bg-primary text-primary-foreground font-bold rounded-2xl hover:opacity-90 transition-all shadow-lg"
-            >
-              {_('Interested')}
-            </button>
-          </form>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="max-w-6xl mx-auto px-6 py-12 border-t border-border/40 mt-auto">
-        <div className="space-y-6">
-          {/* Created by EUDA */}
-          <div className="flex flex-col items-center justify-center gap-4 py-8">
-            <span className="text-sm font-medium text-muted-foreground">{_('Created by')}</span>
-            <span className="text-4xl opacity-80 hover:opacity-100 transition-opacity" style={{ fontFamily: "'DM Serif Display', serif" }}><span className="text-foreground">Eu</span><span className="text-primary">da</span></span>
-          </div>
+      <AppFooter
+        className="tc-footer"
+        brand={<Wordmark title="EUDA" />}
+        linksLabel={_('Sources')}
+        links={
+          <>
+            {country.sources.map((src) => (
+              <a key={src.url} className="ds-app-footer-v2__link" href={src.url} target="_blank" rel="noopener noreferrer">
+                {_(src.label)}
+              </a>
+            ))}
+          </>
+        }
+        legal={_(country.dataNote)}
+      />
 
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-muted-foreground pt-4 border-t border-border/20">
-            <p className="text-xs">{_(country.dataNote)}</p>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs">
-              {country.sources.map((src) => (
-                <a key={src.url} href={src.url} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors underline-offset-2 hover:underline">{_(src.label)}</a>
-              ))}
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Dialog
+        open={isEmailModalOpen}
+        size="sm"
+        title={_('Save your result & join EUDA')}
+        description={_("We'll send you this breakdown and an exclusive invite to start saving on rent with EUDA.")}
+        onClose={() => setIsEmailModalOpen(false)}
+      >
+        <WaitlistForm
+          className="tc-dialog-form"
+          submitLabel={_('Get My Breakdown')}
+          onJoin={async (email, city) => {
+            const ok = await joinWaitlist(email, city);
+            if (ok) setIsEmailModalOpen(false);
+            return ok;
+          }}
+          full
+        />
+        <p className="tc-small" style={{ marginTop: 'var(--dimension-3)', textAlign: 'center' }}>{_('No spam. Just rent savings.')}</p>
+      </Dialog>
+
+      <Toast show={toast !== null}>
+        {toast}
+      </Toast>
     </div>
   );
 }
 
-function CategoryRow({ category, color, money }: { category: SpendingCategory, color: string, money: (v: number) => string }) {
-  const [isOpen, setIsOpen] = useState(false);
+/** Email and city, then join. Used in the closing section and in the dialog. */
+function WaitlistForm({
+  className,
+  submitLabel,
+  onJoin,
+  full,
+}: {
+  className: string;
+  submitLabel: string;
+  onJoin: (email: string, city: string) => Promise<boolean>;
+  full?: boolean;
+}) {
+  const [email, setEmail] = useState('');
+  const [city, setCity] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    const ok = await onJoin(email, city);
+    setBusy(false);
+    if (ok) {
+      setEmail('');
+      setCity('');
+    }
+  };
 
   return (
-    <>
-      <tr
-        className={cn(
-          "group cursor-pointer hover:bg-muted/20 transition-colors",
-          isOpen && "bg-muted/10"
-        )}
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        <td className="px-8 py-5">
-          <div className="flex items-center gap-4">
-            <div className="w-2 h-2 rounded-full ring-4 ring-background shrink-0" style={{ backgroundColor: color }} />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-foreground font-semibold">{_(category.name)}</span>
-                {category.subcategories.length > 0 && (
-                  <div className="text-muted-foreground group-hover:text-primary transition-colors">
-                    {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                  </div>
-                )}
-              </div>
-              {category.description && (
-                <p className="text-xs text-muted-foreground mt-1 max-w-md">{_(category.description)}</p>
-              )}
-            </div>
-          </div>
-        </td>
-        <td className="px-8 py-5 text-right font-medium text-muted-foreground align-top">{(category.percentage * 100).toFixed(1)}%</td>
-        <td className="px-8 py-5 text-right font-bold align-top">{money(category.amount)}</td>
-      </tr>
-      {isOpen && category.subcategories.map((sub) => (
-        <tr key={sub.name} className="bg-muted/5 text-[13px]">
-          <td className="px-16 py-4 border-l-2 border-primary/20 ml-8">
-            <div className="min-w-0">
-              <span className="text-foreground/80">{_(sub.name)}</span>
-              {sub.description && (
-                <p className="text-[11px] text-muted-foreground/70 mt-0.5 max-w-sm">{_(sub.description)}</p>
-              )}
-            </div>
-          </td>
-          <td className="px-8 py-4 text-right text-muted-foreground/60 align-top">{(sub.percentage * 100).toFixed(1)}%</td>
-          <td className="px-8 py-4 text-right font-medium opacity-80 align-top">{money(sub.amount)}</td>
-        </tr>
-      ))}
-    </>
+    <form className={className} onSubmit={submit}>
+      <Input
+        type="email"
+        label={_('Email')}
+        placeholder={_('Enter your email')}
+        autoComplete="email"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <Input
+        type="text"
+        label={_('City')}
+        placeholder={_('Enter your city')}
+        autoComplete="address-level2"
+        required
+        value={city}
+        onChange={(e) => setCity(e.target.value)}
+      />
+      <Button type="submit" size="lg" loading={busy} full={full} iconEnd={<Icon name="arrow-right" size={16} />}>
+        {submitLabel}
+      </Button>
+    </form>
   );
 }
 
-/** UK version of "How your contribution is calculated": allowance, income tax bands, National Insurance. */
+/** One "label … value" line of a worked calculation. */
+function CalcRow({ label, value, total, negative }: { label: ReactNode; value: ReactNode; total?: boolean; negative?: boolean }) {
+  return (
+    <div className={'tc-calc__row' + (total ? ' tc-calc__row--total' : '') + (negative ? ' tc-calc__row--neg' : '')}>
+      <span>{label}</span>
+      <span>{value}</span>
+    </div>
+  );
+}
+
+/** A progressive tax worked band by band: band, rate, amount taxed in it, tax paid. */
+function BandTable({ rows, money, firstHeader, totalLabel, total }: {
+  rows: IRPFBracketResult[];
+  money: (v: number) => string;
+  firstHeader: string;
+  totalLabel: string;
+  total: number;
+}) {
+  return (
+    <div className="tc-calc">
+      <div className="tc-bands">
+        <span className="tc-bands__head">{firstHeader}</span>
+        <span className="tc-bands__head">{_('Rate')}</span>
+        <span className="tc-bands__head">{_('Taxable')}</span>
+        <span className="tc-bands__head">{_('Tax')}</span>
+        {rows.map((b, i) => [
+          <span key={`r${i}a`}>{money(b.from)}–{money(b.to)}</span>,
+          <span key={`r${i}b`}>{(b.rate * 100).toFixed(0)}%</span>,
+          <span key={`r${i}c`}>{money(b.taxableInBracket)}</span>,
+          <span key={`r${i}d`}>{money(b.taxPaid)}</span>,
+        ])}
+      </div>
+      <CalcRow label={totalLabel} value={money(total)} total />
+    </div>
+  );
+}
+
+/** Spain: autónomo (expense deduction, Social Security tramo, IRPF) or employee (Social Security, IRPF). */
+function SpainExplainer({ breakdown, worker }: { breakdown: TaxBreakdown; worker: string }) {
+  const d = breakdown.details;
+  if (!d) return null;
+  const eur = (v: number) => formatMoney('€', v);
+  const yr = _currentLocale === 'es' ? 'año' : 'yr';
+  const mo = _currentLocale === 'es' ? 'mes' : 'mo';
+
+  if (worker === 'autonomo') {
+    const t = d.ssTramo;
+    return (
+      <div className="tc-explainer">
+        <div className="tc-step">
+          <h3 className="tc-step__title">{_('Step 1: 7% Expense Deduction')}</h3>
+          <div className="tc-calc">
+            <CalcRow label={_('Gross income')} value={eur(breakdown.gross)} />
+            <CalcRow label={_('− 7% expense deduction')} value={`−${eur(d.expenseDeduction ?? 0)}`} negative />
+            <CalcRow label={_('= Net yields')} value={`${eur(d.netYields ?? 0)}/${yr} (${eur(d.monthlyNetYields ?? 0)}/${mo})`} total />
+          </div>
+        </div>
+        {t && (
+          <div className="tc-step">
+            <h3 className="tc-step__title">
+              {_('Step 2: Social Security Quota')} · {_('Tramo')} {t.tramoNumber} · {_(t.description)}
+            </h3>
+            <div className="tc-calc">
+              <CalcRow label={_('Your income bracket')} value={`${_('Tramo')} ${t.tramoNumber} ${_('of')} 15`} />
+              <CalcRow label={_('Contribution base range')} value={`${eur(t.minBase)} – ${eur(t.maxBase)}/${mo}`} />
+              <CalcRow label={_('Your base (minimum)')} value={`${eur(t.chosenBase)}/${mo}`} />
+              <CalcRow label={_('Rate applied')} value="31.4%" />
+              <CalcRow label={_('= Monthly quota')} value={`${eur(t.monthlyQuota)}/${mo}`} total />
+              <CalcRow label={_('= Annual SS')} value={`${eur(breakdown.social)}/${yr}`} total />
+            </div>
+            <p className="tc-small">
+              {_currentLocale === 'es'
+                ? `La mayoría de los autónomos pagan la base mínima de su tramo. Puedes elegir una base más alta (hasta ${eur(t.maxBase)}/mes) para mejores prestaciones de jubilación.`
+                : `Most autónomos pay the minimum base for their tramo. You can choose a higher base (up to ${eur(t.maxBase)}/mo) for better pension benefits.`}
+            </p>
+          </div>
+        )}
+        <div className="tc-step">
+          <h3 className="tc-step__title">{_('Step 3: Income Tax (IRPF)')} — {_('Progressive brackets')}</h3>
+          <BandTable rows={d.irpfBrackets} money={eur} firstHeader={_('Bracket')} totalLabel={_('= Total IRPF')} total={breakdown.incomeTax} />
+          <p className="tc-small">
+            {_('Taxable base:')} {eur(d.netYields ?? 0)} ({_('net yields')}) − {eur(breakdown.social)} (SS) = {eur(d.taxableBase)}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="tc-explainer">
+      <p className="tc-muted">
+        <strong>{_("Your contribution is lower than what's really paid.")}</strong>{' '}
+        {_("You pay 6.35% in Social Security, but your employer contributes an additional ~30% on top of your gross salary that doesn't appear on your payslip.")}
+      </p>
+      <p className="tc-muted">
+        {_('Your 6.35% breaks down as:')} 4.7% {_('for common contingencies,')} 1.55% {_('for unemployment, and')} 0.1% {_('for professional training.')}
+      </p>
+      <BandTable rows={d.irpfBrackets} money={eur} firstHeader={_('IRPF Bracket')} totalLabel={_('= Total IRPF')} total={breakdown.incomeTax} />
+    </div>
+  );
+}
+
+/** UK: personal allowance, income tax bands, National Insurance. English only. */
 function UkExplainer({ breakdown, worker, money }: { breakdown: TaxBreakdown; worker: string; money: (v: number) => string }) {
   const uk = breakdown.details?.uk;
   if (!breakdown.details || !uk) return null;
   const employee = worker === 'employee';
-  const bandTable = (rows: { from: number; to: number; rate: number; taxableInBracket: number; taxPaid: number }[], totalLabel: string, total: number) => (
-    <div className="bg-card/50 rounded-xl p-4 space-y-2 font-mono text-xs">
-      <div className="flex justify-between text-muted-foreground/60 text-[10px] uppercase tracking-wider pb-1">
-        <span>Band</span>
-        <span>Rate</span>
-        <span>Taxed</span>
-        <span>Paid</span>
-      </div>
-      {rows.map((b, i) => (
-        <div key={i} className="flex justify-between items-center">
-          <span className="text-muted-foreground w-28">{money(b.from)}–{money(b.to)}</span>
-          <span className="text-primary font-bold w-12 text-center">{(b.rate * 100).toFixed(0)}%</span>
-          <span className="text-foreground w-20 text-right">{money(b.taxableInBracket)}</span>
-          <span className="text-foreground w-20 text-right font-bold">{money(b.taxPaid)}</span>
-        </div>
-      ))}
-      <div className="border-t border-border/30 pt-2 flex justify-between font-bold">
-        <span className="text-foreground">{totalLabel}</span>
-        <span className="text-foreground">{money(total)}</span>
-      </div>
-    </div>
-  );
 
   return (
-    <div className="px-6 pb-6 space-y-5 text-sm">
-      <div className="space-y-3">
-        <p className="text-muted-foreground">
-          <strong className="text-foreground">Step 1: Personal allowance</strong>
-        </p>
-        <p className="text-muted-foreground">
-          The first <span className="text-foreground">{money(uk.personalAllowance)}</span> of your {employee ? 'salary' : 'profit'} is tax-free.
-          {uk.allowanceLost > 0 && (
-            <> Above £100,000 the allowance shrinks by £1 for every £2, so yours is {money(uk.allowanceLost)} lower.</>
-          )}
+    <div className="tc-explainer">
+      <div className="tc-step">
+        <h3 className="tc-step__title">Step 1: Personal allowance</h3>
+        <p className="tc-muted">
+          The first <strong>{money(uk.personalAllowance)}</strong> of your {employee ? 'salary' : 'profit'} is tax-free.
+          {uk.allowanceLost > 0 && <> Above £100,000 the allowance shrinks by £1 for every £2, so yours is {money(uk.allowanceLost)} lower.</>}
         </p>
       </div>
-      <div className="space-y-3">
-        <p className="text-muted-foreground">
-          <strong className="text-foreground">Step 2: Income Tax</strong> — progressive bands ({UK_TAX_YEAR})
-        </p>
-        {bandTable(breakdown.details.irpfBrackets, '= Total Income Tax', breakdown.incomeTax)}
+      <div className="tc-step">
+        <h3 className="tc-step__title">Step 2: Income Tax — progressive bands ({UK_TAX_YEAR})</h3>
+        <BandTable rows={breakdown.details.irpfBrackets} money={money} firstHeader="Band" totalLabel="= Total Income Tax" total={breakdown.incomeTax} />
       </div>
-      <div className="space-y-3">
-        <p className="text-muted-foreground">
-          <strong className="text-foreground">Step 3: National Insurance</strong> — {employee ? 'Class 1, taken from your pay' : 'Class 4, on your profit'}
-        </p>
-        {uk.niBands.length > 0
-          ? bandTable(uk.niBands, '= Total National Insurance', breakdown.social)
-          : <p className="text-muted-foreground">No National Insurance below {money((employee ? EMPLOYEE_NI : SELF_EMPLOYED_NI).threshold)} a year.</p>}
+      <div className="tc-step">
+        <h3 className="tc-step__title">Step 3: National Insurance — {employee ? 'Class 1, taken from your pay' : 'Class 4, on your profit'}</h3>
+        {uk.niBands.length > 0 ? (
+          <BandTable rows={uk.niBands} money={money} firstHeader="Band" totalLabel="= Total National Insurance" total={breakdown.social} />
+        ) : (
+          <p className="tc-muted">No National Insurance below {money((employee ? EMPLOYEE_NI : SELF_EMPLOYED_NI).threshold)} a year.</p>
+        )}
       </div>
       {employee && uk.employerNI !== undefined && (
-        <p className="text-xs text-muted-foreground/70">
-          💡 Your employer also pays {(EMPLOYER_NI.rate * 100).toFixed(0)}% National Insurance on your salary above {money(EMPLOYER_NI.threshold)}: about{' '}
-          <span className="text-foreground">{money(uk.employerNI)}</span> a year that never shows on your payslip.
+        <p className="tc-small">
+          Your employer also pays {(EMPLOYER_NI.rate * 100).toFixed(0)}% National Insurance on your salary above {money(EMPLOYER_NI.threshold)}: about{' '}
+          <strong>{money(uk.employerNI)}</strong> a year that never shows on your payslip.
         </p>
       )}
       {!employee && (
-        <p className="text-xs text-muted-foreground/70">
-          💡 Enter your profit: what you earn minus allowable business expenses. Class 2 National Insurance is no longer compulsory.
-        </p>
+        <p className="tc-small">Enter your profit: what you earn minus allowable business expenses. Class 2 National Insurance is no longer compulsory.</p>
       )}
-      <p className="text-xs text-muted-foreground/70">Rates for England, Wales and Northern Ireland. Scotland has its own Income Tax bands.</p>
+      <p className="tc-small">Rates for England, Wales and Northern Ireland. Scotland has its own Income Tax bands.</p>
     </div>
+  );
+}
+
+function CategoryRow({ category, money }: { category: SpendingCategory; money: (v: number) => string }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const hasSubs = category.subcategories.length > 0;
+
+  return (
+    <>
+      <tr>
+        <td>
+          <button
+            type="button"
+            className="tc-table__cat"
+            onClick={() => setIsOpen(!isOpen)}
+            disabled={!hasSubs}
+            aria-expanded={hasSubs ? isOpen : undefined}
+          >
+            {_(category.name)}
+            {hasSubs && <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={16} />}
+          </button>
+          {category.description && <p className="tc-table__desc">{_(category.description)}</p>}
+        </td>
+        <td>{(category.percentage * 100).toFixed(1)}%</td>
+        <td><strong>{money(category.amount)}</strong></td>
+      </tr>
+      {isOpen &&
+        category.subcategories.map((sub) => (
+          <tr key={sub.name} className="tc-table__sub">
+            <td>
+              {_(sub.name)}
+              {sub.description && <p className="tc-table__desc">{_(sub.description)}</p>}
+            </td>
+            <td>{(sub.percentage * 100).toFixed(1)}%</td>
+            <td>{money(sub.amount)}</td>
+          </tr>
+        ))}
+    </>
   );
 }
