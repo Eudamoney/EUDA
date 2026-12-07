@@ -259,6 +259,7 @@
             "noticeToLeave": "Salir antes de tiempo",
             "region": "Comunidad autónoma",
             "months": "{n} meses",
+            "weeks": "{n} semanas",
             "yes": "Sí",
             "no": "No",
             "notStated": "No indicado"

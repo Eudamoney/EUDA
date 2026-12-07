@@ -5,18 +5,20 @@ import { getTranslations } from "next-intl/server";
 import { marketForHost } from "@/i18n/markets";
 import { ContractReview } from "../../components/contract-review";
 
-// Spain only for now: the review checks Spanish law. The UK version needs its own law set first.
-async function isSpain() {
-    return marketForHost((await headers()).get("host")).id === "es";
+// Each market checks its own law (legal/es, legal/uk); a market without a law set has no review page.
+async function hasReview() {
+    return marketForHost((await headers()).get("host")).contractReview;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: "review" });
-    return { title: t("metaTitle"), description: t("metaDescription") };
+    const market = marketForHost((await headers()).get("host")).id;
+    const key = (k: "metaTitle" | "metaDescription") => (t.has(`${market}.${k}`) ? t(`${market}.${k}`) : t(k));
+    return { title: key("metaTitle"), description: key("metaDescription") };
 }
 
 export default async function Page() {
-    if (!(await isSpain())) notFound();
+    if (!(await hasReview())) notFound();
     return <ContractReview />;
 }

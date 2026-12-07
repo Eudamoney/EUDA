@@ -28,6 +28,18 @@ type Status = "idle" | "working" | "done" | "error";
 const VERDICT_TONE = { looks_fair: "success", some_concerns: "warning", serious_concerns: "critical" } as const;
 const SEVERITY_TONE = { illegal: "critical", high_risk: "warning", negotiate: "info", missing: "neutral" } as const;
 
+/**
+ * The review's copy, with per-market overrides: a key under review.<market> (e.g. review.uk.lead) wins over
+ * the shared one, so the UK site can talk about English law while Spain's English pages keep theirs.
+ */
+function useReviewT() {
+    const t = useTranslations("review");
+    const market = useMarket();
+    const tr = t as unknown as ((key: string, values?: Record<string, string | number>) => string) & { has: (key: string) => boolean };
+    return (key: string, values?: Record<string, string | number>) =>
+        tr.has(`${market.id}.${key}`) ? tr(`${market.id}.${key}`, values) : tr(key, values);
+}
+
 function formatSize(bytes: number) {
     return bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
@@ -35,6 +47,7 @@ function formatSize(bytes: number) {
 /** The contract review: upload a Spanish rental contract, get a tenant-facing report (app/api/contract-review). */
 export function ContractReview() {
     const t = useTranslations("review");
+    const tm = useReviewT();
     const locale = useLocale();
     const market = useMarket();
     const [files, setFiles] = useState<File[]>([]);
@@ -91,9 +104,9 @@ export function ContractReview() {
             <Header />
             <main className="eu-wrap cr">
                 <section className="cr-hero">
-                    <span className="eu-eyebrow">{t("eyebrow")}</span>
-                    <h1 className="cr-title">{t("title")}</h1>
-                    <p className="eu-lead">{t("lead")}</p>
+                    <span className="eu-eyebrow">{tm("eyebrow")}</span>
+                    <h1 className="cr-title">{tm("title")}</h1>
+                    <p className="eu-lead">{tm("lead")}</p>
                 </section>
 
                 {status !== "done" && (
@@ -134,14 +147,14 @@ export function ContractReview() {
                         <Button size="lg" loading={status === "working"} onClick={submit} iconEnd={<Icon name="arrow-right" size={16} />}>
                             {t("submit")}
                         </Button>
-                        <p className="eu-note">{t("notAdvice")}</p>
+                        <p className="eu-note">{tm("notAdvice")}</p>
                     </Card>
                 )}
 
                 {status === "done" && report && (
                     <div ref={reportRef} className="cr-report">
                         <ReportView report={report} />
-                        <Callout title={t("notAdvice")} icon="scale" />
+                        <Callout title={tm("notAdvice")} icon="scale" />
                         <div className="cr-actions">
                             <Button variant="secondary" iconStart={<Icon name="printer" size={16} />} onClick={() => window.print()}>
                                 {t("print")}
@@ -162,7 +175,7 @@ export function ContractReview() {
                                     <span className="cr-step__n" aria-hidden="true">{n}</span>
                                     <div>
                                         <h3 className="cr-step__title">{t(`how${n}Title`)}</h3>
-                                        <p className="eu-body">{t(`how${n}Body`)}</p>
+                                        <p className="eu-body">{tm(`how${n}Body`)}</p>
                                     </div>
                                 </li>
                             ))}
@@ -177,8 +190,14 @@ export function ContractReview() {
 
 function ReportView({ report }: { report: Report }) {
     const t = useTranslations("review");
+    const tm = useReviewT();
     const locale = useLocale();
-    const euro = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+    const market = useMarket();
+    const money = new Intl.NumberFormat(market.id === "uk" ? "en-GB" : locale, {
+        style: "currency",
+        currency: market.currency,
+        maximumFractionDigits: 0,
+    });
 
     if (!report.isRentalContract) {
         return (
@@ -192,12 +211,18 @@ function ReportView({ report }: { report: Report }) {
     const k = report.keyTerms;
     const stated = (v: string | null) => v ?? t("terms.notStated");
     const termRows = [
-        { label: t("terms.monthlyRent"), value: k.monthlyRent !== null ? euro.format(k.monthlyRent) : t("terms.notStated") },
+        { label: t("terms.monthlyRent"), value: k.monthlyRent !== null ? money.format(k.monthlyRent) : t("terms.notStated") },
         {
-            label: t("terms.deposit"),
+            label: tm("terms.deposit"),
             value:
                 k.deposit !== null
-                    ? `${euro.format(k.deposit)}${k.depositMonths !== null ? ` · ${t("terms.months", { n: k.depositMonths })}` : ""}`
+                    ? `${money.format(k.deposit)}${
+                          k.depositWeeks !== null
+                              ? ` · ${t("terms.weeks", { n: k.depositWeeks })}`
+                              : k.depositMonths !== null
+                                ? ` · ${t("terms.months", { n: k.depositMonths })}`
+                                : ""
+                      }`
                     : t("terms.notStated"),
         },
         { label: t("terms.extraGuarantees"), value: stated(k.extraGuarantees) },
@@ -210,7 +235,7 @@ function ReportView({ report }: { report: Report }) {
             value: k.agencyFeesOnTenant === null ? t("terms.notStated") : k.agencyFeesOnTenant ? t("terms.yes") : t("terms.no"),
         },
         { label: t("terms.noticeToLeave"), value: stated(k.noticeToLeave) },
-        ...(k.region ? [{ label: t("terms.region"), value: k.region }] : []),
+        ...(k.region ? [{ label: tm("terms.region"), value: k.region }] : []),
     ];
 
     return (
@@ -221,7 +246,7 @@ function ReportView({ report }: { report: Report }) {
                     <Badge tone={VERDICT_TONE[report.verdict]} size="md" dot>
                         {t(`verdict.${report.verdict}`)}
                     </Badge>
-                    <Tag>{t(`leaseType.${report.leaseType}`)}</Tag>
+                    <Tag>{tm(`leaseType.${report.leaseType}`)}</Tag>
                 </div>
                 <h2 className="cr-headline">{report.headline}</h2>
                 <p className="eu-body">{report.summary}</p>
