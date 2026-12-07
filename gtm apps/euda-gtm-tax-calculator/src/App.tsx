@@ -230,6 +230,9 @@ export default function App() {
           </span>
           <h1 className="tc-h1 tc-enter" style={order(1)}>{_('Where do your taxes really go?')}</h1>
           <p className="tc-lead tc-enter" style={order(2)}>{_('See exactly where your tax and social security contributions go.')}</p>
+          <p className="tc-lead-more tc-enter" style={order(2)}>
+            {_("Paying tax is how you take part in the place you live. This tool shows what your share really is and what it funds, so you can judge whether it's being spent the way you'd want and make informed choices about where you build your life.")}
+          </p>
         </section>
 
         <div className="tc-grid">
