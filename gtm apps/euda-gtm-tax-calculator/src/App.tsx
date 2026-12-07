@@ -12,12 +12,13 @@ import {
   DonutChart,
   Icon,
   Input,
+  MenuDropdown,
+  MenuItem,
   SegmentedControl,
   Toast,
 } from 'whitelabel-ds';
 import type { SpendingCategory, TaxBreakdown, IRPFBracketResult } from './lib/taxCalculations';
 import { COUNTRIES, countryFromPath } from './lib/countries';
-import type { CountryId } from './lib/countries';
 import { EMPLOYEE_NI, EMPLOYER_NI, SELF_EMPLOYED_NI, UK_TAX_YEAR } from './lib/ukTax';
 import { Wordmark } from './components/Wordmark';
 
@@ -43,31 +44,27 @@ let _ = (s: string): string => {
   return s;
 };
 
-const DISCORD_URL = 'https://discord.gg/wVpEAtb3';
-
 /** Whole-unit money in the country's currency, e.g. "€1,234" or "£1,234". */
 function formatMoney(symbol: string, value: number) {
   const rounded = Math.round(value);
   return `${rounded < 0 ? '−' : ''}${symbol}${Math.abs(rounded).toLocaleString()}`;
 }
 
-const OTHER_COUNTRY: Record<CountryId, { id: CountryId; flag: string; label: string }> = {
-  spain: { id: 'uk', flag: '🇬🇧', label: 'UK' },
-  uk: { id: 'spain', flag: '🇪🇸', label: 'Spain' },
-};
-
 const order = (i: number) => ({ '--i': i }) as CSSProperties;
 
 export default function App() {
   const country = COUNTRIES[countryFromPath(window.location.pathname)];
   const money = (value: number) => formatMoney(country.currencySymbol, value);
-  const other = OTHER_COUNTRY[country.id];
+  const [currentLocale, setCurrentLocale] = useState('en');
+  // A page of the landing site: Spain's English pages live under /en, its Spanish ones and the UK site at /.
+  const onEnglishSpain = country.id === 'spain' && currentLocale === 'en';
+  const sitePath = (path: string) => (onEnglishSpain ? `/en${path}` : path);
+  const home = onEnglishSpain ? '/en' : '/';
   const [amount, setAmount] = useState<string>('');
   const [type, setType] = useState<string>(country.workers[0].id);
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('yearly');
   const [viewMode, setViewMode] = useState<'bar' | 'pie'>('bar');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [currentLocale, setCurrentLocale] = useState('en');
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const [hasShownModal, setHasShownModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -124,12 +121,13 @@ export default function App() {
   // Bars are drawn against the biggest share, so the top category fills the track.
   const maxShare = Math.max(...activeData.map((d) => d.percentage), 0.0001);
 
+  /** Shares the calculator itself (not the visitor's figures): its page, in the language they're reading. */
   const handleShare = async () => {
-    const text = country.shareText(breakdown.totalTax.toLocaleString(undefined, { maximumFractionDigits: 0 }));
-    const url = window.location.href;
+    const text = _(country.shareText);
+    const url = `${window.location.origin}${window.location.pathname}${currentLocale === 'es' ? '?lang=es' : ''}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Tax Spend Calculator', text, url });
+        await navigator.share({ title: _('Where do your taxes really go?'), text, url });
       } catch {
         // The visitor closed the share sheet.
       }
@@ -166,18 +164,39 @@ export default function App() {
 
   return (
     <div className="tc-page">
+      {/* The same header as the landing page (euda-landing-page/app/components/header.tsx), plus Share tool. */}
       <AppHeader
         className="tc-header"
         logo={<Wordmark />}
-        brandHref="/"
+        brandHref={home}
         brandLabel="EUDA"
-        name={_('Tax calculator')}
         mobile="menu"
         end={
-          <nav className="tc-nav" aria-label={_('Tax calculator')}>
-            <a className="tc-nav__link" href={`/tax-calculator/${other.id}`}>
-              <span aria-hidden="true">{other.flag}</span>
-              {_(other.label)}
+          <nav className="tc-nav" aria-label={_('About')}>
+            <MenuDropdown
+              trigger={
+                <Button variant="ghost" size="sm" iconEnd={<Icon name="chevron-down" size={14} />}>
+                  {_('Tools')}
+                </Button>
+              }
+            >
+              <MenuItem
+                label={_(country.toolLabel)}
+                icon={<Icon name="landmark" size={16} />}
+                onClick={() => (window.location.href = `/tax-calculator/${country.id}${currentLocale === 'es' ? '?lang=es' : ''}`)}
+              />
+              <MenuItem
+                label={_('Check your rental contract')}
+                icon={<Icon name="file-check" size={16} />}
+                trailing={country.flag}
+                onClick={() => (window.location.href = sitePath('/contract-review'))}
+              />
+            </MenuDropdown>
+            <a className="tc-nav__link" href={country.communityUrl} target="_blank" rel="noopener noreferrer">
+              {_('Community')}
+            </a>
+            <a className="tc-nav__link" href={`${home}#about`}>
+              {_('About')}
             </a>
             {country.languages.length > 1 && (
               <button
@@ -191,11 +210,11 @@ export default function App() {
                 {currentLocale === 'en' ? 'ES' : 'EN'}
               </button>
             )}
-            <a className="tc-nav__link" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
-              {_('Join Community')}
-            </a>
-            <Button variant="secondary" size="sm" iconStart={<Icon name="share-2" size={14} />} onClick={handleShare}>
-              {_('Share Result')}
+            <Button variant="ghost" size="sm" iconStart={<Icon name="share-2" size={14} />} onClick={handleShare}>
+              {_('Share tool')}
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setIsEmailModalOpen(true)}>
+              {_('Join Waitlist')}
             </Button>
           </nav>
         }

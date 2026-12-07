@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { AppHeader, Button, Icon, MenuDropdown, MenuItem } from "whitelabel-ds";
 import { localePath } from "@/i18n/markets";
-import { DISCORD_URL, scrollToWaitlist, scrollToId } from "./landing-utils";
+import { scrollToWaitlist, scrollToId } from "./landing-utils";
 import { useMarket } from "./market-context";
 import { ThemeToggle } from "./theme-toggle";
 import { Wordmark } from "./wordmark";
 
-export function Header() {
+/** On a tool page, the header gets a Share tool button that shares that tool's page. */
+export type ShareTool = { title: string; text: string };
+
+export function Header({ share }: { share?: ShareTool } = {}) {
     const t = useTranslations("nav");
     const locale = useLocale();
     const market = useMarket();
@@ -18,6 +21,29 @@ export function Header() {
     // server. Render the inline header on the server, then remount with the phone menu in the browser.
     const [inBrowser, setInBrowser] = useState(false);
     useEffect(() => setInBrowser(true), []);
+    const [copied, setCopied] = useState(false);
+
+    // Shares the tool's own page (never a report or the visitor's figures). Where the browser has no share
+    // sheet, it copies the text and link instead.
+    async function shareTool() {
+        if (!share) return;
+        const url = `${window.location.origin}${window.location.pathname}`;
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: share.title, text: share.text, url });
+            } catch {
+                // The visitor closed the share sheet.
+            }
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(`${share.text} ${url}`);
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 2500);
+        } catch {
+            // Clipboard blocked: nothing more to do.
+        }
+    }
 
     // The language switch only shows where the market has more than one language (not on eudamoney.co.uk).
     const otherLocale = market.locales.find((l) => l !== locale);
@@ -58,13 +84,12 @@ export function Header() {
                             <MenuItem
                                 label={t("contractReview")}
                                 icon={<Icon name="file-check" size={16} />}
-                                trailing={t("comingSoon")}
-                                className="eu-menu-soon"
+                                trailing={market.flag}
                                 onClick={() => (window.location.href = localePath(market, locale, "/contract-review"))}
                             />
                         )}
                     </MenuDropdown>
-                    <a className="eu-nav__link" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+                    <a className="eu-nav__link" href={market.communityUrl} target="_blank" rel="noopener noreferrer">
                         {t("community")}
                     </a>
                     <a
@@ -82,6 +107,11 @@ export function Header() {
                             <Icon name="globe" size={16} />
                             {otherLocale.toUpperCase()}
                         </a>
+                    )}
+                    {share && (
+                        <Button variant="ghost" size="sm" iconStart={<Icon name="share-2" size={14} />} onClick={shareTool}>
+                            {copied ? t("linkCopied") : t("shareTool")}
+                        </Button>
                     )}
                     <Button variant="secondary" size="sm" onClick={scrollToWaitlist}>
                         {t("joinWaitlist")}

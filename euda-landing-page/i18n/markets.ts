@@ -17,6 +17,10 @@ export interface Market {
     defaultLocale: Locale;
     locales: Locale[];
     currency: "EUR" | "GBP";
+    /** Shown after market-specific items in the Tools menu. */
+    flag: string;
+    /** The market's community: a WhatsApp group (header "Community" and the home page's "Join community"). */
+    communityUrl: string;
     taxCalculatorPath: string;
     /** Key in messages nav.* for the Tools menu item. */
     taxCalculatorLabel: "taxCalculatorSpain" | "taxCalculatorUk";
@@ -31,6 +35,8 @@ export const MARKETS: Record<MarketId, Market> = {
         defaultLocale: "es",
         locales: ["es", "en"],
         currency: "EUR",
+        flag: "🇪🇸",
+        communityUrl: "https://chat.whatsapp.com/IihD3MQGug3G6mVQvJd1Bj",
         taxCalculatorPath: "/tax-calculator/spain",
         taxCalculatorLabel: "taxCalculatorSpain",
         contractReview: true,
@@ -41,6 +47,8 @@ export const MARKETS: Record<MarketId, Market> = {
         defaultLocale: "en",
         locales: ["en"],
         currency: "GBP",
+        flag: "🇬🇧",
+        communityUrl: "https://chat.whatsapp.com/FIOmEukBB4p5gnSDHrgWeh",
         taxCalculatorPath: "/tax-calculator/uk",
         taxCalculatorLabel: "taxCalculatorUk",
         contractReview: true,
