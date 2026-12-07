@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { headers } from "next/headers";
+import { Analytics } from "@vercel/analytics/next";
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -85,6 +86,8 @@ export default async function LocaleLayout({ children, params }: Props) {
                 <NextIntlClientProvider messages={messages}>
                     <MarketProvider market={market}>{children}</MarketProvider>
                 </NextIntlClientProvider>
+                {/* Vercel Web Analytics: cookieless page views for both sites (eudamoney.com and eudamoney.co.uk). */}
+                <Analytics />
             </body>
         </html>
     );
