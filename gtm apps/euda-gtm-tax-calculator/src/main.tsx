@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import 'whitelabel-ds/styles.css'
 import './index.css'
 import { loadLocale } from 'wuchale/load-utils'
 import App from './App.tsx'
