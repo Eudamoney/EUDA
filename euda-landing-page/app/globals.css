@@ -362,10 +362,3 @@ body {
 }
 
 /* Tools menu: a tool that isn't open to everyone yet, shown greyed out with "(coming soon)". */
-.eu-menu-soon {
-    opacity: 0.55;
-}
-.eu-menu-soon:hover,
-.eu-menu-soon:focus-visible {
-    opacity: 0.8;
-}

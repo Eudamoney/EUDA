@@ -8,7 +8,8 @@ import { HowItWorks } from "./how-it-works";
 import { SiteFooter } from "./site-footer";
 import { useSeen } from "./use-seen";
 import { WaitlistForm } from "./waitlist-form";
-import { DISCORD_URL, reducedMotion, scrollToWaitlist } from "./landing-utils";
+import { useMarket } from "./market-context";
+import { reducedMotion, scrollToWaitlist } from "./landing-utils";
 
 /** Adds .is-in to every .eu-reveal once it scrolls into view, so it rises in (see globals.css). */
 function useScrollReveal() {
@@ -35,6 +36,7 @@ function useScrollReveal() {
 
 export function Landing() {
     const t = useTranslations();
+    const market = useMarket();
     useScrollReveal();
     // The closing call to action gets the design system's one-time shine sweep when it comes into view.
     const [ctaRef, ctaSeen] = useSeen<HTMLDivElement>();
@@ -101,7 +103,7 @@ export function Landing() {
                                 >
                                     {t("cta.joinWaitlist")}
                                 </Button>
-                                <a className="eu-cta__link" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+                                <a className="eu-cta__link" href={market.communityUrl} target="_blank" rel="noopener noreferrer">
                                     <ButtonFace variant="secondary" size="lg">
                                         <Icon name="message-circle" size={16} />
                                         {t("cta.joinCommunity")}

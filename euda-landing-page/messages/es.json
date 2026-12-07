@@ -57,7 +57,8 @@
         "themeToLight": "Cambiar a modo claro",
         "themeToDark": "Cambiar a modo oscuro",
         "contractReview": "Revisa tu contrato de alquiler",
-        "comingSoon": "(próximamente)"
+        "shareTool": "Compartir herramienta",
+        "linkCopied": "Enlace copiado"
     },
     "footer": {
         "terms": "Términos",
@@ -288,6 +289,7 @@
         "how2Title": "Lo revisamos",
         "how2Body": "La IA lee cada cláusula y la compara con la LAU, el índice de actualización de rentas y sentencias clave del Tribunal Supremo.",
         "how3Title": "Recibes un plan",
-        "how3Body": "Qué es justo, qué va contra la ley, qué preguntar a tu casero y qué guardar."
+        "how3Body": "Qué es justo, qué va contra la ley, qué preguntar a tu casero y qué guardar.",
+        "shareText": "Revisa gratis tu contrato de alquiler con EUDA 🇪🇸"
     }
 }

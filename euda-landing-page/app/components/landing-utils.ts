@@ -1,7 +1,6 @@
-export const DISCORD_URL = "https://discord.gg/wVpEAtb3";
-
 export type Theme = "light" | "dark";
-/** The theme a first-time visitor sees. "dark" uses app/theme-dark.css, "light" app/theme-light.css. */
+/** The theme a first-time visitor sees. "dark" uses app/theme-dark.css, "light" app/theme-light.css.
+ *  The tool pages (LIGHT_PATHS) open in light instead; a visitor's own choice from the switch wins everywhere. */
 export const DEFAULT_THEME: Theme = "dark";
 /** Colour palette on top of the theme: "navy-cream" turns on app/palette-navy-cream.css; "mono" is black and white. */
 export const PALETTE: "mono" | "navy-cream" = "navy-cream";
@@ -13,9 +12,10 @@ export const THEME_STORAGE_KEY = "euda-theme";
  * It also sets data-motion="on" unless the visitor asks for reduced motion: the scroll reveals only
  * hide content while that is set, so with no script or reduced motion everything simply shows.
  */
+const LIGHT_PATHS = /\/contract-review\/?$/;
 export const THEME_BOOT_SCRIPT = `(function(){try{var d=document.documentElement,t=localStorage.getItem(${JSON.stringify(
     THEME_STORAGE_KEY,
-)});if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.setAttribute("data-motion","on")}catch(e){}})();`;
+)});if(t!=="light"&&t!=="dark"&&${LIGHT_PATHS}.test(location.pathname))t="light";if(t==="light"||t==="dark")d.setAttribute("data-theme",t);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.setAttribute("data-motion","on")}catch(e){}})();`;
 
 export function reducedMotion() {
     return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

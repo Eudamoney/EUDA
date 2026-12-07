@@ -101,7 +101,7 @@ export function ContractReview() {
 
     return (
         <div className="eu-page">
-            <Header />
+            <Header share={{ title: tm("title"), text: tm("shareText") }} />
             <main className="eu-wrap cr">
                 <section className="cr-hero">
                     <span className="eu-eyebrow">{tm("eyebrow")}</span>
