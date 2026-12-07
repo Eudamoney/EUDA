@@ -362,3 +362,20 @@ body {
 }
 
 /* Tools menu: a tool that isn't open to everyone yet, shown greyed out with "(coming soon)". */
+
+/* ---------- contract review: email pop-up ---------- */
+.cr-gate { display: flex; flex-direction: column; gap: var(--dimension-3); }
+.cr-gate .btn-v2 { width: 100%; justify-content: center; }
+.cr-gate__skip {
+  align-self: center;
+  padding: var(--dimension-1) var(--dimension-2);
+  border: 0;
+  background: none;
+  color: var(--content-tertiary);
+  font: inherit;
+  font-size: var(--type-caption-size);
+  cursor: pointer;
+}
+.cr-gate__skip:hover { color: var(--content-secondary); text-decoration: underline; }
+.cr-gate__skip:focus-visible { outline: var(--stroke-focus) solid var(--borders-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.cr-gate__note { margin: 0; text-align: center; color: var(--content-tertiary); font-size: var(--type-caption-size); }

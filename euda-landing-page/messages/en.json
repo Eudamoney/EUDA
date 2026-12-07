@@ -310,6 +310,17 @@
             },
             "shareText": "Check your tenancy agreement for free with EUDA 🇬🇧"
         },
-        "shareText": "Check your Spanish rental contract for free with EUDA 🇪🇸"
+        "shareText": "Check your Spanish rental contract for free with EUDA 🇪🇸",
+        "gate": {
+            "title": "Where should we send your report?",
+            "body": "Your contract is being checked now. Enter your email to get your report and join EUDA, the platform that makes your rent count.",
+            "emailLabel": "Email",
+            "placeholder": "you@example.com",
+            "submit": "Continue to my report",
+            "skip": "Skip for now",
+            "note": "No spam. Unsubscribe any time.",
+            "invalid": "Please enter a valid email address.",
+            "failed": "Something went wrong. Please try again."
+        }
     }
 }
