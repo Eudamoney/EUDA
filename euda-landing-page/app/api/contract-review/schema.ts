@@ -2,6 +2,7 @@ import { z } from "zod";
 
 /**
  * The report the model must return for one contract (structured output: the answer always matches this).
+ * Shared by both markets (Spain and England); the system prompt says which law and currency apply.
  * Adapted from the spain-lease-parser prototype's report, cut down to what a tenant acts on. Personal data
  * (names, ID numbers, addresses, bank details) is deliberately not part of it.
  */
@@ -16,30 +17,31 @@ export const ReportSchema = z.object({
     leaseType: z
         .enum(["primary_residence", "temporary", "room", "non_residential", "unknown"])
         .describe(
-            "primary_residence = vivienda habitual (LAU Title II); temporary = temporada/uso distinto por temporada; room = room only; non_residential = local or office; unknown.",
+            "primary_residence = a tenancy of the tenant's main home (Spain: vivienda habitual, LAU Title II; England: assured periodic tenancy); temporary = seasonal, holiday or other short let that is not the main home (Spain: temporada); room = room only, lodger or licence; non_residential = shop, office or other non-home use; unknown.",
         ),
     leaseTypeExplanation: z.string().describe("One or two sentences: why this type, and why it matters for the tenant."),
     verdict: z.enum(["looks_fair", "some_concerns", "serious_concerns"]),
     headline: z.string().describe("One short sentence summarising the contract for the tenant."),
     summary: z.string().describe("Three to five sentences in plain language: the overall picture and what matters most."),
     keyTerms: z.object({
-        monthlyRent: z.number().nullable().describe("Monthly rent in euros, or null if not stated."),
-        deposit: z.number().nullable().describe("Fianza in euros, or null."),
-        depositMonths: z.number().nullable().describe("Fianza as months of rent, or null."),
+        monthlyRent: z.number().nullable().describe("Monthly rent in the local currency (euros in Spain, pounds in England), or null if not stated. Convert weekly rent to monthly (× 52 ÷ 12)."),
+        deposit: z.number().nullable().describe("The tenancy deposit (Spain: fianza) in the local currency, or null."),
+        depositMonths: z.number().nullable().describe("Spain only: the fianza as months of rent. Null in England."),
+        depositWeeks: z.number().nullable().describe("England only: the deposit as weeks of rent (rent × 12 ÷ 52 = one week). Null in Spain."),
         extraGuarantees: z
             .string()
             .nullable()
-            .describe("Any extra guarantee (garantía adicional, aval, seguro de impago) and its amount, or null."),
+            .describe("Any extra guarantee (Spain: garantía adicional, aval, seguro de impago; England: guarantor, holding deposit, rent paid in advance) and its amount, or null."),
         startDate: z.string().nullable().describe("Start date as written, or null."),
         duration: z.string().nullable().describe("Agreed duration and extensions, in plain words, or null."),
-        rentUpdate: z.string().nullable().describe("How and when rent can rise (IPC, IRAV, fixed %), or null."),
+        rentUpdate: z.string().nullable().describe("How and when rent can rise (Spain: IPC, IRAV, fixed %; England: rent review clause, section 13 notice), or null."),
         tenantPays: z.array(z.string()).describe("Bills, fees and costs the contract puts on the tenant."),
         agencyFeesOnTenant: z
             .boolean()
             .nullable()
-            .describe("True if the tenant is charged agency or contract formalisation fees, null if not mentioned."),
-        noticeToLeave: z.string().nullable().describe("What the tenant must do to leave early, or null."),
-        region: z.string().nullable().describe("Autonomous community of the property, if it can be told, or null."),
+            .describe("True if the tenant is charged agency, admin, referencing or contract fees, null if not mentioned."),
+        noticeToLeave: z.string().nullable().describe("What the tenant must do to leave (notice period, early-exit terms), or null."),
+        region: z.string().nullable().describe("Region of the property if it can be told (Spain: autonomous community; UK: England, Wales, Scotland or Northern Ireland), or null."),
     }),
     findings: z
         .array(
@@ -58,7 +60,7 @@ export const ReportSchema = z.object({
                 lawReference: z
                     .string()
                     .nullable()
-                    .describe("The article or ruling from the provided law that supports this, e.g. 'LAU art. 36.1'. Null if none."),
+                    .describe("The provision or ruling from the provided law that supports this, e.g. 'LAU art. 36.1' or 'Tenant Fees Act 2019, s.1'. Null if none."),
                 whatToDo: z.string().describe("One concrete next step for the tenant."),
             }),
         )
@@ -75,7 +77,7 @@ export const ReportSchema = z.object({
     beyondThisCheck: z
         .array(z.string())
         .describe(
-            "Points that need law not provided here (e.g. rent caps in a zona tensionada, a region other than Madrid's deposit rules, tax). Empty if none.",
+            "Points that need law not provided here (e.g. Spain: rent caps in a zona tensionada, other regions' deposit rules; England: licensing, safety certificates, Wales or Scotland). Empty if none.",
         ),
 });
 

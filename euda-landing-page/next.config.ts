@@ -6,7 +6,7 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 const nextConfig: NextConfig = {
     // The contract review reads the Spanish law files at runtime: ship them with that route.
     outputFileTracingIncludes: {
-        '/api/contract-review': ['./legal/es/**/*'],
+        '/api/contract-review': ['./legal/es/**/*', './legal/uk/**/*'],
     },
     async rewrites() {
         const taxCalcUrl = process.env.TAX_CALCULATOR_URL || 'https://euda-5gdk.vercel.app';

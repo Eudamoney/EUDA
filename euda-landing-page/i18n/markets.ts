@@ -3,7 +3,9 @@
  *   eudamoney.com    → Spain: Spanish at /, English at /en, €, Spain tax calculator
  *   eudamoney.co.uk  → UK: English only, £, UK tax calculator
  * Every other host (localhost, Vercel preview URLs) is Spain. To preview the UK site locally,
- * open http://uk.localhost:3001 (browsers send *.localhost to this machine).
+ * open http://uk.localhost:3001 (browsers send *.localhost to this machine). On Vercel, the branch preview
+ * of a branch with "uk" as a word in its name (e.g. feature/contract-review-uk →
+ * euda-git-feature-contract-review-uk-….vercel.app) is the UK site.
  */
 export type Locale = "en" | "es";
 export type MarketId = "es" | "uk";
@@ -18,7 +20,7 @@ export interface Market {
     taxCalculatorPath: string;
     /** Key in messages nav.* for the Tools menu item. */
     taxCalculatorLabel: "taxCalculatorSpain" | "taxCalculatorUk";
-    /** The rental contract review (/contract-review): Spain only until a UK law set exists. */
+    /** The rental contract review (/contract-review), checked against legal/<id>. */
     contractReview: boolean;
 }
 
@@ -41,13 +43,14 @@ export const MARKETS: Record<MarketId, Market> = {
         currency: "GBP",
         taxCalculatorPath: "/tax-calculator/uk",
         taxCalculatorLabel: "taxCalculatorUk",
-        contractReview: false,
+        contractReview: true,
     },
 };
 
 export function marketForHost(host: string | null | undefined): Market {
     const name = (host ?? "").split(":")[0].toLowerCase();
-    const uk = name === "eudamoney.co.uk" || name.endsWith(".eudamoney.co.uk") || name === "uk.localhost";
+    const ukPreview = name.startsWith("euda-git-") && name.endsWith(".vercel.app") && /-uk-/.test(name);
+    const uk = name === "eudamoney.co.uk" || name.endsWith(".eudamoney.co.uk") || name === "uk.localhost" || ukPreview;
     return uk ? MARKETS.uk : MARKETS.es;
 }
 

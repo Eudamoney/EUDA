@@ -259,6 +259,7 @@
             "noticeToLeave": "Leaving early",
             "region": "Region",
             "months": "{n} months",
+            "weeks": "{n} weeks",
             "yes": "Yes",
             "no": "No",
             "notStated": "Not stated"
@@ -287,6 +288,26 @@
         "how2Title": "We check it",
         "how2Body": "AI reads every clause and compares it with the LAU, the rent-increase index and key Supreme Court rulings.",
         "how3Title": "You get a plan",
-        "how3Body": "What's fair, what's against the law, what to ask your landlord and what to keep."
+        "how3Body": "What's fair, what's against the law, what to ask your landlord and what to keep.",
+        "uk": {
+            "metaTitle": "Check your tenancy agreement — EUDA",
+            "metaDescription": "Upload your tenancy agreement and see what's fair, what's against the law in England, and what to do. Free, checked against the Renters' Rights Act, the Tenant Fees Act and more.",
+            "eyebrow": "Free tool · England",
+            "title": "Check your tenancy agreement.",
+            "lead": "Upload your tenancy agreement and see, in about a minute, what's fair, what's against the law and what to do about it. Checked against the law in England, including the Renters' Rights Act 2025.",
+            "notAdvice": "This is an automated check, not legal advice. For anything serious, talk to Shelter, Citizens Advice, your council's private housing team or a housing solicitor.",
+            "how2Body": "AI reads every clause and compares it with the Housing Act 1988 as changed by the Renters' Rights Act, the Tenant Fees Act, deposit protection rules and unfair-terms law.",
+            "leaseType": {
+                "primary_residence": "Assured periodic tenancy",
+                "temporary": "Holiday or short let",
+                "room": "Room, lodger or licence",
+                "non_residential": "Not a home tenancy",
+                "unknown": "Type unclear"
+            },
+            "terms": {
+                "deposit": "Deposit",
+                "region": "Nation"
+            }
+        }
     }
 }
