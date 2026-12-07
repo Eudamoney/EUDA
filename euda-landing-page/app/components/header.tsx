@@ -68,28 +68,45 @@ export function Header({ share }: { share?: ShareTool } = {}) {
             mobile={inBrowser ? "menu" : "inline"}
             end={
                 <nav className="eu-nav" aria-label={t("about")}>
-                    <MenuDropdown
-                        trigger={
-                            <Button variant="ghost" size="sm" iconEnd={<Icon name="chevron-down" size={14} />}>
-                                {t("tools")}
-                            </Button>
-                        }
-                    >
-                        <MenuItem
-                            label={t("taxCalculator")}
-                            icon={<Icon name="landmark" size={16} />}
-                            trailing={market.flag}
-                            onClick={() => (window.location.href = calculatorHref)}
-                        />
-                        {market.contractReview && (
+                    <span className="eu-nav__tools-menu">
+                        <MenuDropdown
+                            trigger={
+                                <Button variant="ghost" size="sm" iconEnd={<Icon name="chevron-down" size={14} />}>
+                                    {t("tools")}
+                                </Button>
+                            }
+                        >
                             <MenuItem
-                                label={t("contractReview")}
-                                icon={<Icon name="file-check" size={16} />}
+                                label={t("taxCalculator")}
+                                icon={<Icon name="landmark" size={16} />}
                                 trailing={market.flag}
-                                onClick={() => (window.location.href = localePath(market, locale, "/contract-review"))}
+                                onClick={() => (window.location.href = calculatorHref)}
                             />
+                            {market.contractReview && (
+                                <MenuItem
+                                    label={t("contractReview")}
+                                    icon={<Icon name="file-check" size={16} />}
+                                    trailing={market.flag}
+                                    onClick={() => (window.location.href = localePath(market, locale, "/contract-review"))}
+                                />
+                            )}
+                        </MenuDropdown>
+                    </span>
+                    {/* On a phone the nav sits in the header's "More options" sheet, where the dropdown opens off
+                        screen: there the tools show as plain links instead (globals.css swaps the two). */}
+                    <div className="eu-nav__tools-flat" role="group" aria-label={t("tools")}>
+                        <span className="eu-nav__group">{t("tools")}</span>
+                        <a className="eu-nav__link" href={calculatorHref}>
+                            <Icon name="landmark" size={16} />
+                            {t("taxCalculator")} {market.flag}
+                        </a>
+                        {market.contractReview && (
+                            <a className="eu-nav__link" href={localePath(market, locale, "/contract-review")}>
+                                <Icon name="file-check" size={16} />
+                                {t("contractReview")} {market.flag}
+                            </a>
                         )}
-                    </MenuDropdown>
+                    </div>
                     <a className="eu-nav__link" href={market.communityUrl} target="_blank" rel="noopener noreferrer">
                         {t("community")}
                     </a>

@@ -28,6 +28,10 @@ body {
   text-decoration: none; transition: color var(--tc-move);
 }
 .tc-nav__link:hover { color: var(--content-primary); }
+.tc-nav__tools-flat { display: none; }
+.ds-app-header-v2__more .tc-nav__tools-menu { display: none; }
+.ds-app-header-v2__more .tc-nav__tools-flat { display: flex; flex-direction: column; }
+.tc-nav__group { padding: var(--dimension-2) var(--dimension-2) 0; color: var(--content-tertiary); font-size: var(--type-caption-size); font-weight: var(--font-weight-semibold); letter-spacing: .08em; text-transform: uppercase; }
 .tc-nav__link:focus-visible, .tc-link-reset:focus-visible { outline: var(--stroke-focus) solid var(--borders-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 .ds-app-header-v2__more .tc-nav { flex-direction: column; align-items: stretch; gap: var(--dimension-2); padding-bottom: var(--dimension-2); }
 .ds-app-header-v2__more .tc-nav__link { padding: var(--dimension-3) var(--dimension-2); font-size: var(--type-body-large-size); }
