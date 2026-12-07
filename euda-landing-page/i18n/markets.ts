@@ -22,8 +22,6 @@ export interface Market {
     /** The market's community: a WhatsApp group (header "Community" and the home page's "Join community"). */
     communityUrl: string;
     taxCalculatorPath: string;
-    /** Key in messages nav.* for the Tools menu item. */
-    taxCalculatorLabel: "taxCalculatorSpain" | "taxCalculatorUk";
     /** The rental contract review (/contract-review), checked against legal/<id>. */
     contractReview: boolean;
 }
@@ -38,7 +36,6 @@ export const MARKETS: Record<MarketId, Market> = {
         flag: "🇪🇸",
         communityUrl: "https://chat.whatsapp.com/IihD3MQGug3G6mVQvJd1Bj",
         taxCalculatorPath: "/tax-calculator/spain",
-        taxCalculatorLabel: "taxCalculatorSpain",
         contractReview: true,
     },
     uk: {
@@ -50,7 +47,6 @@ export const MARKETS: Record<MarketId, Market> = {
         flag: "🇬🇧",
         communityUrl: "https://chat.whatsapp.com/FIOmEukBB4p5gnSDHrgWeh",
         taxCalculatorPath: "/tax-calculator/uk",
-        taxCalculatorLabel: "taxCalculatorUk",
         contractReview: true,
     },
 };

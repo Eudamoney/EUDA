@@ -49,8 +49,7 @@
     },
     "nav": {
         "tools": "Herramientas",
-        "taxCalculatorSpain": "¿A dónde van tus impuestos? España",
-        "taxCalculatorUk": "¿A dónde van tus impuestos? Reino Unido",
+        "taxCalculator": "¿A dónde van tus impuestos?",
         "community": "Comunidad",
         "about": "Nosotros",
         "joinWaitlist": "Apúntate",

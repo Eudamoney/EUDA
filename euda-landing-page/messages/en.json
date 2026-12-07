@@ -49,8 +49,7 @@
     },
     "nav": {
         "tools": "Tools",
-        "taxCalculatorSpain": "Where do your taxes go? Spain",
-        "taxCalculatorUk": "Where do your taxes go? UK",
+        "taxCalculator": "Where do your taxes go?",
         "community": "Community",
         "about": "About",
         "joinWaitlist": "Join Waitlist",
