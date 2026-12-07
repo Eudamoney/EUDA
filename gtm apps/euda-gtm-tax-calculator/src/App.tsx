@@ -173,26 +173,41 @@ export default function App() {
         mobile="menu"
         end={
           <nav className="tc-nav" aria-label={_('About')}>
-            <MenuDropdown
-              trigger={
-                <Button variant="ghost" size="sm" iconEnd={<Icon name="chevron-down" size={14} />}>
-                  {_('Tools')}
-                </Button>
-              }
-            >
-              <MenuItem
-                label={_('Where do your taxes go?')}
-                icon={<Icon name="landmark" size={16} />}
-                trailing={country.flag}
-                onClick={() => (window.location.href = `/tax-calculator/${country.id}${currentLocale === 'es' ? '?lang=es' : ''}`)}
-              />
-              <MenuItem
-                label={_('Check your rental contract')}
-                icon={<Icon name="file-check" size={16} />}
-                trailing={country.flag}
-                onClick={() => (window.location.href = sitePath('/contract-review'))}
-              />
-            </MenuDropdown>
+            <span className="tc-nav__tools-menu">
+                <MenuDropdown
+                  trigger={
+                    <Button variant="ghost" size="sm" iconEnd={<Icon name="chevron-down" size={14} />}>
+                      {_('Tools')}
+                    </Button>
+                  }
+                >
+                  <MenuItem
+                    label={_('Where do your taxes go?')}
+                    icon={<Icon name="landmark" size={16} />}
+                    trailing={country.flag}
+                    onClick={() => (window.location.href = `/tax-calculator/${country.id}${currentLocale === 'es' ? '?lang=es' : ''}`)}
+                  />
+                  <MenuItem
+                    label={_('Check your rental contract')}
+                    icon={<Icon name="file-check" size={16} />}
+                    trailing={country.flag}
+                    onClick={() => (window.location.href = sitePath('/contract-review'))}
+                  />
+                </MenuDropdown>
+            </span>
+            {/* On a phone the nav sits in the header's "More options" sheet, where the dropdown opens off screen:
+                there the tools show as plain links instead (index.css swaps the two). */}
+            <div className="tc-nav__tools-flat" role="group" aria-label={_('Tools')}>
+              <span className="tc-nav__group">{_('Tools')}</span>
+              <a className="tc-nav__link" href={`/tax-calculator/${country.id}${currentLocale === 'es' ? '?lang=es' : ''}`}>
+                <Icon name="landmark" size={16} />
+                {_('Where do your taxes go?')} {country.flag}
+              </a>
+              <a className="tc-nav__link" href={sitePath('/contract-review')}>
+                <Icon name="file-check" size={16} />
+                {_('Check your rental contract')} {country.flag}
+              </a>
+            </div>
             <a className="tc-nav__link" href={country.communityUrl} target="_blank" rel="noopener noreferrer">
               {_('Community')}
             </a>

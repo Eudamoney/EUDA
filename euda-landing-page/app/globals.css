@@ -42,6 +42,17 @@ body {
 .ds-app-header-v2__more .eu-nav > .ds-popover,
 .ds-app-header-v2__more .eu-nav > .ds-popover > .btn-v2 { width: 100%; justify-content: space-between; }
 .ds-app-header-v2__more .eu-nav > .btn-v2 { margin-top: var(--dimension-2); }
+.eu-nav__tools-flat { display: none; }
+.ds-app-header-v2__more .eu-nav__tools-menu { display: none; }
+.ds-app-header-v2__more .eu-nav__tools-flat { display: flex; flex-direction: column; }
+.eu-nav__group {
+  padding: var(--dimension-2) var(--dimension-2) 0;
+  color: var(--content-tertiary);
+  font-size: var(--type-caption-size);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
 .eu-nav__link:focus-visible { outline: var(--stroke-focus) solid var(--borders-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 
 /* ---------- type ---------- */
