@@ -42,8 +42,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         },
         icons: {
             icon: [
-                { url: "/favicon.svg", type: "image/svg+xml" },
-                { url: "/favicon.png", type: "image/png" },
+                // ?v=2: a new address makes browsers drop a tab icon they saved before (the calculator had a blue one).
+                { url: "/favicon.svg?v=2", type: "image/svg+xml" },
+                { url: "/favicon.png?v=2", type: "image/png" },
             ],
         },
     };
