@@ -24,8 +24,6 @@ export interface CountryConfig {
     tableIntro: string;
     /** Text shared with the calculator's link (Share tool): about the tool, not the visitor's figures. */
     shareText: string;
-    /** The calculator's name in the header's Tools menu, as on the landing page. */
-    toolLabel: string;
     dataNote: string;
     sources: { label: string; url: string }[];
     pageTitle: string;
@@ -49,7 +47,6 @@ const SPAIN: CountryConfig = {
     spendingIntro: 'Based on 2024 state budgets, here is how your €{0} is distributed.',
     tableIntro: 'Every euro accounted for, down to the subcategory level.',
     shareText: 'See where your taxes go in Spain with this free calculator from EUDA 🇪🇸',
-    toolLabel: 'Where do your taxes go? Spain',
     dataNote: 'Data sourced from Spain General State Budgets 2024',
     sources: [
         { label: 'IGAE COFOG Data', url: 'https://www.igae.pap.hacienda.gob.es/sitios/igae/es-ES/Contabilidad/ContabilidadNacional/Publicaciones/paginas/iacogof.aspx' },
@@ -80,7 +77,6 @@ const UK: CountryConfig = {
     spendingIntro: `Based on UK public spending in ${UK_SPENDING_YEAR}, here is how your £{0} is distributed.`,
     tableIntro: 'Every pound accounted for, down to the subcategory level.',
     shareText: 'See where your taxes go in the UK with this free calculator from EUDA 🇬🇧',
-    toolLabel: 'Where do your taxes go? UK',
     dataNote: `${UK_TAX_YEAR} tax rates for England, Wales and Northern Ireland. Spending shares from HM Treasury (PESA 2026), ${UK_SPENDING_YEAR}.`,
     sources: [
         { label: 'Income Tax rates (GOV.UK)', url: 'https://www.gov.uk/government/publications/rates-and-allowances-income-tax/income-tax-rates-and-allowances-current-and-past' },

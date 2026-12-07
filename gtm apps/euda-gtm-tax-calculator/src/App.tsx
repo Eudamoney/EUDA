@@ -181,8 +181,9 @@ export default function App() {
               }
             >
               <MenuItem
-                label={_(country.toolLabel)}
+                label={_('Where do your taxes go?')}
                 icon={<Icon name="landmark" size={16} />}
+                trailing={country.flag}
                 onClick={() => (window.location.href = `/tax-calculator/${country.id}${currentLocale === 'es' ? '?lang=es' : ''}`)}
               />
               <MenuItem

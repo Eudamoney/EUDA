@@ -76,8 +76,9 @@ export function Header({ share }: { share?: ShareTool } = {}) {
                         }
                     >
                         <MenuItem
-                            label={t(market.taxCalculatorLabel)}
+                            label={t("taxCalculator")}
                             icon={<Icon name="landmark" size={16} />}
+                            trailing={market.flag}
                             onClick={() => (window.location.href = calculatorHref)}
                         />
                         {market.contractReview && (
