@@ -12,7 +12,8 @@ import { ReportSchema } from "./schema";
  * dropped. Needs ANTHROPIC_API_KEY (and BLOB_READ_WRITE_TOKEN for the daily limits).
  */
 export const runtime = "nodejs";
-export const maxDuration = 60;
+// A review takes 30–90 seconds; Vercel (Fluid compute) allows up to 300.
+export const maxDuration = 300;
 
 const MODEL = "claude-haiku-5-5";
 // Vercel rejects request bodies over 4.5 MB, so keep the files themselves under 4 MB.
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
         const response = await client.messages.parse({
             model: MODEL,
             max_tokens: 16000,
-            output_config: { effort: "medium", format: zodOutputFormat(ReportSchema) },
+            output_config: { effort: "low", format: zodOutputFormat(ReportSchema) },
             // The instructions and the law never change between requests: cache them, so each review after
             // the first reads them at a tenth of the price.
             system: [{ type: "text", text: `${INSTRUCTIONS}${spanishLaw()}\n</law>`, cache_control: { type: "ephemeral" } }],
