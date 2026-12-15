@@ -289,6 +289,7 @@ interface FileUploadProps extends Omit<
   accept?: string;
   maxFiles?: number;
   maxSize?: number;
+  rejectInvalidBatch?: boolean;
   dir?: Direction;
   label?: string;
   name?: string;
@@ -311,6 +312,7 @@ function FileUpload({
   accept,
   maxFiles,
   maxSize,
+  rejectInvalidBatch = false,
   dir: dirProp,
   label,
   name,
@@ -530,6 +532,7 @@ function FileUpload({
         invalidTimeout.start(2000, () => {
           store.set("invalid", false);
         });
+        if (rejectInvalidBatch) return;
       }
 
       if (acceptedFiles.length > 0) {
@@ -558,6 +561,7 @@ function FileUpload({
       maxFiles,
       acceptTypes,
       maxSize,
+      rejectInvalidBatch,
       disabled,
     ],
   );
@@ -812,7 +816,7 @@ function FileUploadDropzone({
       dir={context.dir}
       tabIndex={context.disabled ? undefined : 0}
       {...props}
-      className={cn("relative flex flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed p-4 transition-colors outline-none select-none hover:bg-accent/30 data-dragging:border-primary/30 data-dragging:bg-accent/30 data-invalid:border-destructive data-invalid:ring-destructive/20 data-disabled:pointer-events-none", className)}
+      className={cn("relative flex flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed p-4 transition-colors outline-none select-none hover:bg-accent/30 data-dragging:border-brand-ink/30 data-dragging:bg-accent/30 data-invalid:border-destructive data-invalid:ring-destructive/20 data-disabled:pointer-events-none", className)}
       onClick={onClick}
       onDragEnter={onDragEnter}
       onDragLeave={onDragLeave}
@@ -1178,14 +1182,14 @@ function FileUploadItemProgress({
             stroke="currentColor"
           >
             <circle
-              className="text-primary/20"
+              className="text-brand-ink/20"
               strokeWidth="2"
               cx={size / 2}
               cy={size / 2}
               r={(size - 4) / 2}
             />
             <circle
-              className="text-primary transition-[stroke-dashoffset] duration-300 ease-linear"
+              className="text-brand-ink transition-[stroke-dashoffset] duration-300 ease-linear"
               strokeWidth="2"
               strokeLinecap="round"
               strokeDasharray={circumference}
@@ -1213,7 +1217,7 @@ function FileUploadItemProgress({
           aria-labelledby={itemContext.nameId}
           data-slot="file-upload-progress"
           {...props}
-          className={cn("absolute inset-0 bg-primary/50 transition-[clip-path] duration-300 ease-linear", className)}
+          className={cn("absolute inset-0 bg-brand-ink/50 transition-[clip-path] duration-300 ease-linear", className)}
           style={{
             clipPath: `inset(${topInset}% 0% 0% 0%)`,
           }}
@@ -1235,7 +1239,7 @@ function FileUploadItemProgress({
           className={cn("relative h-1.5 w-full overflow-hidden rounded-full bg-muted", className)}
         >
           <div
-            className="h-full w-full flex-1 bg-primary transition-transform duration-300 ease-linear"
+            className="h-full w-full flex-1 bg-brand-ink transition-transform duration-300 ease-linear"
             style={{
               transform: `translateX(-${100 - itemContext.fileState.progress}%)`,
             }}

@@ -346,8 +346,7 @@ function Calculator({ switchLocale }: { switchLocale: (locale: Locale) => void }
   );
 }
 
-const palette = ['#104feb', '#31b7b0', '#38428a', '#8ca9ff', '#178679', '#805ecb', '#156dba', '#8ce3c8', '#6581c5', '#b4a1f2', '#4576ea'];
-const sliceColor = (index: number) => palette[index % palette.length];
+const sliceColor = (index: number) => `var(--chart-${index % 12 + 1})`;
 
 // The adjacent list exposes every value and the same drill-down links in either view.
 function SpendingRing({ shares, total, label }: { shares: number[]; total: string; label: string }) {

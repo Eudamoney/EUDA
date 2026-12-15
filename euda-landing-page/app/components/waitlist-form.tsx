@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, ArrowUpRight, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,7 @@ export function WaitlistButton({ compact = false }: { compact?: boolean }) {
             </DialogTrigger>
             <DialogContent closeLabel={t("nav.close")} className="eu-dialog">
                 <DialogHeader>
-                    {joined && <CircleCheck className="mb-3 size-10 text-primary" aria-hidden="true" />}
+                    {joined && <CircleCheck className="mb-3 size-10 text-brand-ink" aria-hidden="true" />}
                     <DialogTitle>{joined ? t("waitlist.success") : t("waitlist.title")}</DialogTitle>
                     <DialogDescription role={joined ? "status" : undefined}>
                         {joined ? t("waitlist.successBody") : t("waitlist.description")}
@@ -42,11 +42,18 @@ export function WaitlistButton({ compact = false }: { compact?: boolean }) {
     );
 }
 
-function WaitlistForm({ onJoined }: { onJoined: () => void }) {
+export function WaitlistForm({ onJoined, emailOnly = false, note }: {
+    onJoined: () => void;
+    emailOnly?: boolean;
+    note?: string;
+}) {
     const t = useTranslations("waitlist");
     const locale = useLocale();
     const market = useMarket();
     const email = useRef<HTMLInputElement>(null);
+    const formId = useId();
+    const emailId = emailOnly ? formId : "signup-email";
+    const errorId = emailOnly ? `${formId}-error` : "signup-error";
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<"invalidEmail" | "genericError" | null>(null);
 
@@ -61,7 +68,7 @@ function WaitlistForm({ onJoined }: { onJoined: () => void }) {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    email: form.get("email"), city: form.get("city"), market: market.id, language: locale,
+                    email: form.get("email"), city: form.get("city") ?? "", market: market.id, language: locale,
                 }),
             });
             if (res.ok) {
@@ -78,22 +85,25 @@ function WaitlistForm({ onJoined }: { onJoined: () => void }) {
     }
 
     return (
-        <form className="grid gap-5" onSubmit={handleSubmit}>
+        <form className={emailOnly ? "cr-signup" : "grid gap-5"} onSubmit={handleSubmit}>
             <div className="grid gap-2">
-                <Label htmlFor="signup-email">{t("emailLabel")}</Label>
-                <Input ref={email} name="email" id="signup-email" type="email" placeholder={t("placeholder")} autoComplete="email"
-                    required aria-invalid={error === "invalidEmail"} aria-describedby={error ? "signup-error" : undefined}
+                <Label htmlFor={emailId}>{t("emailLabel")}</Label>
+                <Input ref={email} name="email" id={emailId} type="email" placeholder={t("placeholder")} autoComplete="email"
+                    required aria-invalid={error === "invalidEmail"} aria-describedby={error ? errorId : undefined}
                     onChange={() => setError(null)} />
             </div>
-            <div className="grid gap-2">
-                <Label htmlFor="signup-city">{t("cityLabel")}</Label>
-                <Input name="city" id="signup-city" type="text" autoComplete="address-level2" />
-            </div>
-            {error && <p className="text-destructive" id="signup-error" role="alert">{t(error)}</p>}
+            {!emailOnly && (
+                <div className="grid gap-2">
+                    <Label htmlFor="signup-city">{t("cityLabel")}</Label>
+                    <Input name="city" id="signup-city" type="text" autoComplete="address-level2" />
+                </div>
+            )}
+            {error && <p className="text-destructive" id={errorId} role="alert">{t(error)}</p>}
             <Button type="submit" className="eu-button" disabled={loading}>
                 {loading ? <><Spinner aria-hidden="true" />{t("joining")}</> : <>{t("button")}<ArrowRight aria-hidden="true" /></>}
             </Button>
             <p className="text-center text-sm text-muted-foreground">
+                {note && <>{note}{" "}</>}
                 <a className="underline underline-offset-4" href={localePath(market, locale, "/privacy")}
                     target="_blank" rel="noopener noreferrer">
                     {t("privacy")} <ArrowUpRight className="inline size-4" aria-hidden="true" />

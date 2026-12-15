@@ -29,3 +29,5 @@ model is told to say when a question needs something outside this set.
 
 To refresh: re-fetch the same provisions from legislation.gov.uk (`<path>/data.xml`, dropping `<Repeal>`
 elements) and the two GOV.UK pages (`https://www.gov.uk/api/content/<path>`), and update the date above.
+Keep the section, subsection and schedule identifiers in `lib/law-references.ts` in sync with the included
+provisions. The report leaves unrecognised citations as plain text.

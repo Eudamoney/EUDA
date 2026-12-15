@@ -21,3 +21,6 @@ energy certificates, and the other regions' deposit rules. The model is told to 
 something outside this set (for example, rent caps in "zonas tensionadas" or a region other than Madrid).
 
 To refresh: copy the same files from the repo again and update the commit above.
+When changing the LAU edition or the included provisions, update the BOE links and paragraph numbers in
+`lib/law-references.ts`, the review instructions in `app/api/contract-review/route.ts`, and the edition
+shown in both translations. The report links to both the current text and the edition used for the check.

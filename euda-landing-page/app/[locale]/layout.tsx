@@ -38,7 +38,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
                 "en-GB": `https://${MARKETS.uk.domain}/`,
             },
         },
-        icons: { icon: { url: "/favicon.svg?v=3", type: "image/svg+xml" } },
+        icons: {
+            icon: [
+                { url: "/favicon.png?v=5", type: "image/png", sizes: "180x180" },
+                { url: "/favicon.svg?v=5", type: "image/svg+xml", sizes: "any" },
+            ],
+            apple: "/favicon.png?v=5",
+        },
     };
 }
 

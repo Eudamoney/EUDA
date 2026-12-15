@@ -293,7 +293,9 @@
             "unreadable": "We couldn't read this file. Try a clearer PDF or photos.",
             "incomplete": "The review didn't finish. Please try again.",
             "busy": "We're busy right now. Please try again in a minute.",
-            "failed": "Something went wrong. Please try again."
+            "failed": "Something went wrong. Please try again.",
+            "empty": "This file is empty. Choose another file.",
+            "unchanged": "Your previous selection is unchanged. {reason}"
         },
         "reportTitle": "Your contract review",
         "verdict": {
@@ -321,8 +323,8 @@
             "agencyFees": "Agency fees charged to you",
             "noticeToLeave": "Leaving early",
             "region": "Region",
-            "months": "{n} months",
-            "weeks": "{n} weeks",
+            "months": "{n, plural, one {# month} other {# months}}",
+            "weeks": "{n, plural, one {# week} other {# weeks}}",
             "yes": "Yes",
             "no": "No",
             "notStated": "Not stated"
@@ -330,13 +332,22 @@
         "findingsTitle": "What we found",
         "noFindings": "Nothing that stands out as unfair.",
         "severity": {
-            "illegal": "Against the law",
+            "illegal": "Potential legal issue",
             "high_risk": "High risk",
             "negotiate": "Worth negotiating",
             "missing": "Missing"
         },
         "clause": "In your contract",
-        "law": "Law",
+        "law": "Legal references",
+        "opensNewTab": "(opens in a new tab)",
+        "reviewedEdition": "2023 edition",
+        "editionNote": "This check uses the 25 May 2023 edition of Spain’s Urban Leases Act (LAU). The current BOE text includes later changes.",
+        "jumpTo": "Jump to a report section",
+        "jumpFindings": "{n, plural, one {# finding} other {# findings}}",
+        "jumpChanges": "{n, plural, one {# suggested change} other {# suggested changes}}",
+        "copyChange": "Copy suggested wording",
+        "copied": "Copied to clipboard.",
+        "copyFailed": "Select the suggested wording above and copy it manually.",
         "whatToDo": "What to do",
         "changesTitle": "Suggested changes",
         "changeReason": "Why",
@@ -349,9 +360,9 @@
         "how1Title": "Upload",
         "how1Body": "Choose a sample PDF or photos with all personal details removed. No signup needed.",
         "how2Title": "We check it",
-        "how2Body": "AI compares the text with selected sources on Spanish rental law, rent increases and court rulings.",
+        "how2Body": "AI checks the contract against the May 2023 version of Spain’s Urban Leases Act (LAU), selected rent update rules and court rulings.",
         "how3Title": "You get a plan",
-        "how3Body": "What's fair, what's against the law, what to ask your landlord and what to keep.",
+        "how3Body": "See which clauses to review, the legal references available and what to ask your landlord.",
         "uk": {
             "metaTitle": "Check your tenancy agreement — EUDA",
             "metaDescription": "Try an AI review of a sample tenancy agreement under the law in England. Use a fictional or fully anonymised document.",
@@ -375,16 +386,20 @@
         },
         "shareText": "Check your Spanish rental contract for free with EUDA 🇪🇸",
         "gate": {
-            "title": "Join the Euda waitlist?",
-            "body": "Your report will appear on this page. You can also sign up for an email when Euda launches.",
-            "emailLabel": "Email",
-            "placeholder": "you@example.com",
-            "submit": "Join the waitlist",
-            "skip": "Continue without signing up",
-            "note": "Your report is available either way. You can unsubscribe at any time.",
-            "invalid": "Please enter a valid email address.",
-            "failed": "Something went wrong. Please try again."
+            "title": "Save for rent with Euda",
+            "body": "Switch to a better energy or broadband deal and put the savings towards rent. Join the waitlist and we’ll email you when Euda launches.",
+            "note": "You can unsubscribe at any time.",
+            "ready": "Your report is ready",
+            "view": "View my report without signing up",
+            "skip": "Continue without signing up"
         },
-        "ready": "Ready to upload"
+        "ready": "Ready to check",
+        "selected": "File selected",
+        "pdfSelected": "1 PDF selected",
+        "photosSelected": "{n} of 6 photos selected",
+        "replace": "Replace file",
+        "replacePdf": "Switch to PDF",
+        "addPages": "Add pages",
+        "reviewNotice": "Use a fictional or fully anonymised copy. By requesting a check, you agree to send it to Anthropic for AI analysis. Standard retention is up to 30 days, with exceptions."
     }
 }

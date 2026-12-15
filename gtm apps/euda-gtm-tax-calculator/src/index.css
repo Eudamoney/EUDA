@@ -7,7 +7,7 @@
 
 .tc-wrap { width: min(89%, 1140px); margin-inline: auto; overflow-wrap: anywhere; }
 .tc-hero { padding-block: clamp(2.4rem, 5vw, 5rem) 2.5rem; }
-.tc-eyebrow { display: inline-flex; gap: .55rem; font-weight: 650; color: var(--primary); }
+.tc-eyebrow { display: inline-flex; gap: .55rem; font-weight: 650; color: var(--brand-ink); }
 .tc-h1 { font-size: clamp(2.35rem, 5vw, 4.2rem); line-height: 1.03; font-weight: 630; letter-spacing: -.055em; text-wrap: balance; margin-block: 1rem; }
 .tc-h2, .tc-h3 { font-weight: 625; line-height: 1.12; letter-spacing: -.04em; }
 .tc-h2 { font-size: clamp(1.7rem, 3vw, 2.25rem); }
@@ -30,7 +30,7 @@
   color: var(--muted-foreground); border-radius: 1.5rem; cursor: pointer; font-size: .91rem; line-height: 1.2;
   font-weight: 600; text-align: center; transition: background-color .18s, color .18s, box-shadow .18s;
 }
-.tc-segment label:has(:checked) { background: var(--card); color: var(--primary); box-shadow: 0 2px 6px #06256716, 0 0 0 1px var(--border); }
+.tc-segment label:has(:checked) { background: var(--card); color: var(--brand-ink); box-shadow: 0 2px 6px #00535816, 0 0 0 1px var(--border); }
 .tc-segment input:focus-visible { outline: none; }
 .tc-segment label:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 1px; }
 .tc-amount { position: relative; }
@@ -53,21 +53,46 @@
 .tc-bands > span:nth-child(4n+1) { text-align: left; }
 .tc-bands__head { color: var(--muted-foreground); font-size: .85rem; font-weight: 580; }
 .tc-chart__titles { display: grid; gap: .6rem; }
-.tc-back { justify-self: start; height: 44px; color: var(--primary); }
+.tc-back { justify-self: start; height: 44px; color: var(--brand-ink); }
 .tc-bars { margin-inline: -.65rem; }
 .tc-bar {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .45rem .8rem; width: 100%; padding: .75rem;
   border-radius: .85rem; text-align: left; transition: background-color .18s, color .18s;
 }
 .tc-bar__name { display: flex; gap: .4rem; align-items: center; font-weight: 550; line-height: 1.3; }
-.tc-bar__name svg, .tc-table__cat svg { color: var(--primary); flex: none; transition: transform .24s var(--ease-out); }
+.tc-bar__name svg, .tc-table__cat svg { color: var(--brand-ink); flex: none; transition: transform .24s var(--ease-out); }
 .tc-bar__figure { max-width: 12em; font-weight: 620; text-align: right; }
 .tc-bar__figure small { display: inline-block; min-width: 3.8rem; font-size: .9rem; color: var(--muted-foreground); font-weight: 450; }
 .tc-bar__track { grid-column: 1/-1; background: var(--muted); height: 7px; border-radius: 1rem; overflow: hidden; }
-.tc-bar__fill { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--primary) 75%, var(--background)); transform-origin: left; }
-.tc-bar--top .tc-bar__fill { background: var(--primary); }
+.tc-bar__fill { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--brand-ink) 75%, var(--background)); transform-origin: left; }
+.tc-bar--top .tc-bar__fill { background: var(--brand-ink); }
 .tc-bars[data-view=pie] .tc-bar__track { display: none; }
 .tc-dot { width: .8rem; height: .8rem; border-radius: 50%; flex: none; }
+/* The same category colours drive the ring and its legend. */
+.tc-chart {
+  --chart-1: var(--brand-ink);
+  --chart-2: var(--aqua);
+  --chart-3: var(--navy);
+  --chart-4: #e2a35a;
+  --chart-5: #258d81;
+  --chart-6: #836ca2;
+  --chart-7: #80bca2;
+  --chart-8: #b86152;
+  --chart-9: #456479;
+  --chart-10: #b3a167;
+  --chart-11: #7e486b;
+  --chart-12: #c095ad;
+}
+[data-theme=dark] .tc-chart {
+  --chart-2: #287884;
+  --chart-3: #ddebee;
+  --chart-5: #4aa99b;
+  --chart-6: #ad97ce;
+  --chart-8: #ed8e7c;
+  --chart-9: #7a9bad;
+  --chart-11: #ca88ac;
+  --chart-12: #5e6598;
+}
 .tc-ring, .tc-ring div { border-radius: 50%; aspect-ratio: 1; display: grid; place-content: center; text-align: center; }
 .tc-ring { width: min(90%, 230px); margin-inline: auto; place-content: stretch; place-items: center; }
 .tc-ring div { width: 72%; background: var(--card); color: var(--muted-foreground); }
@@ -85,11 +110,11 @@
 .tc-cta { text-align: center; display: grid; justify-items: center; gap: 1.4rem; border-radius: 2rem; padding: clamp(1.6rem, 5vw, 4rem); background: var(--muted); }
 .tc-cta__title { max-width: 19ch; font-size: clamp(2rem,4vw,3rem); font-weight: 630; letter-spacing: -.045em; line-height: 1.05; text-wrap: balance; }
 .tc-sources ul { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
-.tc-sources a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); text-decoration: underline; }
+.tc-sources a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-ink); text-decoration: underline; }
 @media (hover: hover) {
   button.tc-bar:hover { background: var(--muted); }
   button.tc-bar:hover svg { transform: translateX(3px); }
-  .tc-segment label:hover, .tc-table__cat:enabled:hover { color: var(--primary); }
+  .tc-segment label:hover, .tc-table__cat:enabled:hover { color: var(--brand-ink); }
   .tc-sources a:hover { color: var(--foreground); }
 }
 @media (prefers-reduced-motion: no-preference) {

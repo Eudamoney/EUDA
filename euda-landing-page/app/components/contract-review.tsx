@@ -1,10 +1,10 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, ArrowUpRight, Check, CloudUpload, FileText, LockKeyhole, Printer, RefreshCw, Scale, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, CircleCheck, CloudUpload, Copy, FileText, Info, LockKeyhole, Plus, Printer, RefreshCw, Scale, Wallet, X } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,18 +12,19 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import {
     FileUpload, FileUploadDropzone, FileUploadItem, FileUploadItemDelete, FileUploadItemMetadata, FileUploadList,
 } from "@/components/ui/file-upload";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import type { Report } from "../api/contract-review/schema";
 import { localePath } from "@/i18n/markets";
 import { Header } from "./header";
 import { useMarket } from "./market-context";
+import { ReviewSources } from "./review-sources";
+import { WaitlistForm } from "./waitlist-form";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
 
 type Status = "idle" | "working" | "done" | "error";
+type Signup = "invite" | "dismissed" | "joined" | "joinedInline" | "returning";
 
 const VERDICT_TONE = { looks_fair: "success", some_concerns: "warning", serious_concerns: "critical" } as const;
 const SEVERITY_TONE = { illegal: "critical", high_risk: "warning", negotiate: "info", missing: "neutral" } as const;
@@ -50,32 +51,61 @@ export function ContractReview() {
     const [status, setStatus] = useState<Status>("idle");
     const [error, setError] = useState<string | null>(null);
     const [report, setReport] = useState<Report | null>(null);
+    const uploadRef = useRef<HTMLDivElement>(null);
     const dropzoneRef = useRef<HTMLDivElement>(null);
+    const listRef = useRef<HTMLDivElement>(null);
+    const progressRef = useRef<HTMLDivElement>(null);
     const reportRef = useRef<HTMLDivElement>(null);
-    const [askEmail, setAskEmail] = useState(false);
+    const [signup, setSignup] = useState<Signup>("dismissed");
 
-    const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
+    const selected = files.length > 0;
+    const isPdf = files[0]?.type === "application/pdf";
+    const canAddPages = selected && !isPdf && files.length < 6;
+
+    useEffect(() => {
+        // Wait for the new panel to mount. An open dialog restores focus itself on close.
+        if (document.querySelector('[role="dialog"]')) return;
+        if (status === "working") progressRef.current?.focus();
+        if (status === "done") reportRef.current?.focus();
+        if (status === "error") dropzoneRef.current?.focus();
+    }, [status]);
+
+    const onJoined = () => {
+        rememberEmail();
+        setSignup(signup === "invite" ? "joined" : "joinedInline");
+    };
+
+    const rejectSelection = (reason: string) => {
+        setError(selected ? t("errors.unchanged", { reason }) : reason);
+    };
 
     const changeFiles = (next: File[]) => {
         const picked = next.filter((file) => !files.includes(file));
-        setError(null);
         // A PDF replaces whatever was chosen; photos add up (one contract can be several pages).
         const pdf = picked.find((f) => f.type === "application/pdf");
+        if (pdf && picked.length > 1) return rejectSelection(t("errors.file_type"));
         const selection = pdf ? [pdf] : picked.length ? next.filter((f) => f.type !== "application/pdf") : next;
-        if (selection.length > 6) return setError(t("errors.too_many_images"));
+        if (selection.length > 6) return rejectSelection(t("errors.too_many_images"));
+        if (selection.some((f) => !f.size)) return rejectSelection(t("errors.empty"));
+        if (selection.reduce((sum, f) => sum + f.size, 0) > MAX_BYTES) return rejectSelection(t("errors.too_large"));
+        setError(null);
         setFiles(selection);
+        if (picked.length) {
+            requestAnimationFrame(() => {
+                const list = listRef.current;
+                if (list && selection.length > 1) list.scrollTop = list.scrollHeight;
+                uploadRef.current?.scrollIntoView({ block: "nearest" });
+            });
+        }
     };
 
     const submit = async () => {
-        if (files.length === 0) {
-            dropzoneRef.current?.focus();
-            return setError(t("errors.no_file"));
-        }
-        if (totalBytes > MAX_BYTES) return setError(t("errors.too_large"));
+        if (!selected || status === "working") return;
         setStatus("working");
         setError(null);
         // Joining the waitlist is optional and independent of the report.
-        if (!emailGiven()) setAskEmail(true);
+        const returning = signup === "joined" || signup === "joinedInline" || signup === "returning" || emailGiven();
+        setSignup(returning ? "returning" : "invite");
         const body = new FormData();
         files.forEach((f) => body.append("files", f));
         body.append("language", locale);
@@ -83,7 +113,6 @@ export function ContractReview() {
             const res = await fetch("/api/contract-review", { method: "POST", body });
             const data = await res.json().catch(() => ({}));
             if (!res.ok || !data.report) {
-                setAskEmail(false);
                 const code = typeof data.error === "string" ? data.error : "failed";
                 setError(t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.failed"));
                 setStatus("error");
@@ -91,9 +120,7 @@ export function ContractReview() {
             }
             setReport(data.report as Report);
             setStatus("done");
-            requestAnimationFrame(() => reportRef.current?.focus());
         } catch {
-            setAskEmail(false);
             setError(t("errors.failed"));
             setStatus("error");
         }
@@ -117,30 +144,50 @@ export function ContractReview() {
                     <p className="eu-lead">{tm("lead")}</p>
                 </section>
 
-                {status !== "done" && (
-                    <Card className="cr-upload">
+                {(status === "idle" || status === "error") && (
+                    <Card className="cr-upload" ref={uploadRef}>
                         <FileUpload
+                            className={selected ? "cr-picker-selected" : undefined}
                             value={files}
                             onValueChange={changeFiles}
-                            onFileReject={() => setError(t("errors.file_type"))}
+                            onFileReject={() => rejectSelection(t("errors.file_type"))}
+                            rejectInvalidBatch
                             aria-label={t("uploadLabel")}
                             accept={ACCEPT}
                             multiple
                             invalid={Boolean(error)}
-                            disabled={status === "working"}
                         >
+                            <div role="status" className="cr-selection" aria-atomic="true">
+                                {selected && (
+                                    <>
+                                        {!error && <span className="cr-check"><Check aria-hidden="true" /></span>}
+                                        <div>
+                                            <h2 className="cr-section-title">{error ? t("uploadLabel") : t("ready")}</h2>
+                                            <p className="eu-note">{isPdf ? t("pdfSelected") : t("photosSelected", { n: files.length })}</p>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
                             <FileUploadDropzone ref={dropzoneRef} className="cr-dropzone">
-                                <CloudUpload aria-hidden="true" />
-                                <strong>{t("uploadPrompt")}</strong>
-                                <span className="eu-note">{t("uploadHelp")}</span>
+                                {!selected ? (
+                                    <>
+                                        <CloudUpload aria-hidden="true" />
+                                        <strong>{t("uploadPrompt")}</strong>
+                                        <span className="eu-note">{t("uploadHelp")}</span>
+                                    </>
+                                ) : canAddPages ? (
+                                    <><Plus aria-hidden="true" />{t("addPages")}</>
+                                ) : (
+                                    <><RefreshCw aria-hidden="true" />{t(isPdf ? "replace" : "replacePdf")}</>
+                                )}
                             </FileUploadDropzone>
-                            <FileUploadList forceMount>
+                            <FileUploadList ref={listRef} forceMount>
                                 {files.map((file, i) => (
-                                    <FileUploadItem key={i} value={file} readyLabel={t("ready")}>
+                                    <FileUploadItem key={i} value={file} readyLabel={t("selected")}>
                                         <FileText aria-hidden="true" />
                                         <FileUploadItemMetadata />
                                         <FileUploadItemDelete asChild onClick={() => dropzoneRef.current?.focus()}>
-                                            <Button variant="ghost" size="icon-lg" disabled={status === "working"} aria-label={t("remove") + " " + file.name}>
+                                            <Button variant="ghost" size="icon-lg" aria-label={t("remove") + " " + file.name}>
                                                 <X aria-hidden="true" />
                                             </Button>
                                         </FileUploadItemDelete>
@@ -148,30 +195,44 @@ export function ContractReview() {
                                 ))}
                             </FileUploadList>
                         </FileUpload>
+                        {error && <Alert variant="destructive">{error}</Alert>}
+                        {status === "error" && signup === "joined" && <JoinedNotice />}
                         <p className="eu-note cr-privacy">
-                            <LockKeyhole className="inline" size={14} aria-hidden="true" /> {t("privacyNote")}{" "}
+                            <LockKeyhole className="inline" size={14} aria-hidden="true" /> {t(selected ? "reviewNotice" : "privacyNote")}{" "}
                             <a href={localePath(market, locale, "/privacy")} target="_blank" rel="noopener noreferrer">
                                 {t("privacyLink")} <ArrowUpRight className="inline size-4" aria-hidden="true" />
                             </a>
                         </p>
-                        {error && <Alert variant="destructive">{error}</Alert>}
-                        {status === "working" && (
-                            <Alert role="status">
-                                <Spinner aria-hidden="true" />
-                                <AlertTitle>{t("working")}</AlertTitle>
-                                <AlertDescription>{t("workingBody")}</AlertDescription>
-                            </Alert>
+                        {selected && (
+                            <Button size="lg" className="eu-button" onClick={submit}>
+                                {t("submit")} <ArrowRight aria-hidden="true" />
+                            </Button>
                         )}
-                        <Button size="lg" disabled={status === "working"} onClick={submit}>
-                            {t("submit")} <ArrowRight aria-hidden="true" />
-                        </Button>
                         <p className="eu-note">{tm("notAdvice")}</p>
+                    </Card>
+                )}
+
+                {status === "working" && (
+                    <Card ref={progressRef} tabIndex={-1} className="cr-progress" role="status">
+                        <Spinner aria-hidden="true" className="size-8 text-brand-ink" />
+                        <h2 className="cr-section-title">{t("working")}</h2>
+                        <p className="eu-body">{t("workingBody")}</p>
+                        {signup === "joined" && <JoinedNotice />}
                     </Card>
                 )}
 
                 {status === "done" && report && (
                     <div ref={reportRef} tabIndex={-1} className="cr-report">
+                        {signup === "joined" && <JoinedNotice />}
                         <ReportView report={report} />
+                        {report.isRentalContract && signup === "dismissed" && (
+                            <Card className="cr-invite">
+                                <h2 className="cr-section-title"><Wallet aria-hidden="true" />{t("gate.title")}</h2>
+                                <p className="eu-body">{t("gate.body")}</p>
+                                <WaitlistForm emailOnly note={t("gate.note")} onJoined={onJoined} />
+                            </Card>
+                        )}
+                        {signup === "joinedInline" && <JoinedNotice />}
                         <Alert role="note"><Scale aria-hidden="true" /><AlertTitle>{tm("notAdvice")}</AlertTitle></Alert>
                         <div className="cr-actions">
                             <Button variant="secondary" onClick={() => window.print()}>
@@ -201,8 +262,9 @@ export function ContractReview() {
                     </section>
                 )}
             </main>
-            <EmailGate open={askEmail} onClose={() => setAskEmail(false)}
-                onRestoreFocus={() => (reportRef.current ?? dropzoneRef.current)?.focus()} />
+            <ReviewInvitation open={signup === "invite" && (status === "working" || status === "done")}
+                ready={status === "done"} onJoined={onJoined} onClose={() => setSignup("dismissed")}
+                onRestoreFocus={() => (reportRef.current ?? progressRef.current ?? dropzoneRef.current)?.focus()} />
         </div>
     );
 }
@@ -215,7 +277,8 @@ function ReportView({ report }: { report: Report }) {
     const money = new Intl.NumberFormat(market.id === "uk" ? "en-GB" : locale, {
         style: "currency",
         currency: market.currency,
-        maximumFractionDigits: 0,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
     });
 
     if (!report.isRentalContract) {
@@ -270,6 +333,19 @@ function ReportView({ report }: { report: Report }) {
                 <h2 className="cr-headline">{report.headline}</h2>
                 <p className="eu-body">{report.summary}</p>
                 <p className="eu-note">{report.leaseTypeExplanation}</p>
+                {market.id === "es" && (
+                    <p className="eu-note cr-edition-note"><Info aria-hidden="true" />{t("editionNote")}</p>
+                )}
+                {(report.findings.length > 0 || report.suggestedChanges.length > 0) && (
+                    <nav className="cr-shortcuts" aria-label={t("jumpTo")}>
+                        {report.findings.length > 0 && (
+                            <a href="#review-findings">{t("jumpFindings", { n: report.findings.length })}<ArrowDown aria-hidden="true" /></a>
+                        )}
+                        {report.suggestedChanges.length > 0 && (
+                            <a href="#review-changes">{t("jumpChanges", { n: report.suggestedChanges.length })}<ArrowDown aria-hidden="true" /></a>
+                        )}
+                    </nav>
+                )}
             </Card>
 
             <Card className="cr-card">
@@ -284,8 +360,8 @@ function ReportView({ report }: { report: Report }) {
                 </dl>
             </Card>
 
-            <section className="cr-card-plain">
-                <h2 className="cr-section-title">{t("findingsTitle")}</h2>
+            <section id="review-findings" tabIndex={-1} aria-labelledby="review-findings-title" className="cr-card-plain">
+                <h2 id="review-findings-title" className="cr-section-title">{t("findingsTitle")}</h2>
                 {report.findings.length === 0 ? (
                     <p className="eu-body">{t("noFindings")}</p>
                 ) : (
@@ -307,9 +383,9 @@ function ReportView({ report }: { report: Report }) {
                                     )}
                                     <p className="eu-body">{f.explanation}</p>
                                     <p className="cr-todo">
-                                        <strong>{t("whatToDo")}:</strong> {f.whatToDo}
+                                        <strong>{t("whatToDo")}</strong> {f.whatToDo}
                                     </p>
-                                    {f.lawReference && <Badge variant="outline"><Scale aria-hidden="true" />{f.lawReference}</Badge>}
+                                    {f.lawReference && <ReviewSources citation={f.lawReference} />}
                                 </Card>
                             </li>
                         ))}
@@ -318,47 +394,58 @@ function ReportView({ report }: { report: Report }) {
             </section>
 
             {report.suggestedChanges.length > 0 && (
-                <section className="cr-card-plain">
-                    <h2 className="cr-section-title">{t("changesTitle")}</h2>
-                    <Accordion type="single" collapsible defaultValue="0">
+                <section id="review-changes" tabIndex={-1} aria-labelledby="review-changes-title" className="cr-card-plain">
+                    <h2 id="review-changes-title" className="cr-section-title">{t("changesTitle")}</h2>
+                    <Accordion type="single" collapsible defaultValue="0" className="cr-edits">
                         {report.suggestedChanges.map((c, i) => (
                             <AccordionItem key={i} value={String(i)}>
                                 <AccordionTrigger>{c.clause}</AccordionTrigger>
                                 <AccordionContent>
-                                    <blockquote className="cr-quote">{c.suggestedText}</blockquote>
-                                    <p><strong>{t("changeReason")}:</strong> {c.reason}</p>
+                                    <SuggestedChange change={c} />
+                                    <CopySuggestion text={c.suggestedText} />
                                 </AccordionContent>
                             </AccordionItem>
                         ))}
                     </Accordion>
+                    {/* Closed accordion panels are unmounted. Include every suggestion in saved copies. */}
+                    <div className="cr-print-edits">
+                        {report.suggestedChanges.map((change, i) => (
+                            <div key={i}>
+                                <h3 className="cr-finding__title">{change.clause}</h3>
+                                <SuggestedChange change={change} />
+                            </div>
+                        ))}
+                    </div>
                 </section>
             )}
 
-            <div className="cr-two">
-                {report.questionsForLandlord.length > 0 && (
-                    <Card className="cr-card">
-                        <h2 className="cr-section-title">{t("questionsTitle")}</h2>
-                        <ul className="cr-list">
-                            {report.questionsForLandlord.map((q, i) => (
-                                <li key={i}>{q}</li>
-                            ))}
-                        </ul>
-                    </Card>
-                )}
-                {report.evidenceChecklist.length > 0 && (
-                    <Card className="cr-card">
-                        <h2 className="cr-section-title">{t("evidenceTitle")}</h2>
-                        <ul className="cr-list cr-list--check">
-                            {report.evidenceChecklist.map((e, i) => (
-                                <li key={i}>
-                                    <Check size={16} aria-hidden="true" />
-                                    {e}
-                                </li>
-                            ))}
-                        </ul>
-                    </Card>
-                )}
-            </div>
+            {(report.questionsForLandlord.length > 0 || report.evidenceChecklist.length > 0) && (
+                <div className="cr-two">
+                    {report.questionsForLandlord.length > 0 && (
+                        <Card className="cr-card">
+                            <h2 className="cr-section-title">{t("questionsTitle")}</h2>
+                            <ul className="cr-list">
+                                {report.questionsForLandlord.map((q, i) => (
+                                    <li key={i}>{q}</li>
+                                ))}
+                            </ul>
+                        </Card>
+                    )}
+                    {report.evidenceChecklist.length > 0 && (
+                        <Card className="cr-card">
+                            <h2 className="cr-section-title">{t("evidenceTitle")}</h2>
+                            <ul className="cr-list cr-list--check">
+                                {report.evidenceChecklist.map((e, i) => (
+                                    <li key={i}>
+                                        <Check size={16} aria-hidden="true" />
+                                        {e}
+                                    </li>
+                                ))}
+                            </ul>
+                        </Card>
+                    )}
+                </div>
+            )}
 
             {report.beyondThisCheck.length > 0 && (
                 <Alert role="note">
@@ -370,6 +457,47 @@ function ReportView({ report }: { report: Report }) {
                     </ul>
                 </Alert>
             )}
+        </>
+    );
+}
+
+function SuggestedChange({ change }: { change: Report["suggestedChanges"][number] }) {
+    const t = useTranslations("review");
+    return (
+        <>
+            <blockquote className="cr-quote">{change.suggestedText}</blockquote>
+            <p className="cr-todo"><strong>{t("changeReason")}</strong> {change.reason}</p>
+        </>
+    );
+}
+
+function CopySuggestion({ text }: { text: string }) {
+    const t = useTranslations("review");
+    const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+    useEffect(() => {
+        if (state !== "copied") return;
+        const timer = window.setTimeout(() => setState("idle"), 3000);
+        return () => window.clearTimeout(timer);
+    }, [state]);
+
+    async function copy() {
+        try {
+            await navigator.clipboard.writeText(text);
+            setState("copied");
+        } catch {
+            setState("failed");
+        }
+    }
+
+    return (
+        <>
+            <Button type="button" variant="secondary" onClick={copy}>
+                {state === "copied" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                {t("copyChange")}
+            </Button>
+            <p className="eu-note" role="status">
+                {state === "copied" ? t("copied") : state === "failed" ? t("copyFailed") : ""}
+            </p>
         </>
     );
 }
@@ -392,80 +520,43 @@ function rememberEmail() {
     }
 }
 
-/**
- * The email pop-up shown when a contract goes in. The email joins the EUDA waitlist (app/api/waitlist).
- * It doesn't hold anything back: the report shows when it's ready whether or not they answer.
- */
-function EmailGate({ open, onClose, onRestoreFocus }: { open: boolean; onClose: () => void; onRestoreFocus: () => void }) {
-    const t = useTranslations("review.gate");
-    const waitlist = useTranslations("waitlist");
+function JoinedNotice() {
+    const t = useTranslations("waitlist");
+    return (
+        <div className="cr-joined" role="status">
+            <CircleCheck aria-hidden="true" />
+            <p><strong>{t("success")}</strong> {t("successBody")}</p>
+        </div>
+    );
+}
+
+function ReviewInvitation({ open, ready, onClose, onJoined, onRestoreFocus }: {
+    open: boolean;
+    ready: boolean;
+    onClose: () => void;
+    onJoined: () => void;
+    onRestoreFocus: () => void;
+}) {
+    const t = useTranslations("review");
     const nav = useTranslations("nav");
-    const locale = useLocale();
-    const market = useMarket();
-    const [email, setEmail] = useState("");
-    const [sending, setSending] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-
-    async function submit(e: FormEvent) {
-        e.preventDefault();
-        if (!email.trim()) return;
-        setSending(true);
-        setError(null);
-        try {
-            const res = await fetch("/api/waitlist", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, city: "", market: market.id, language: locale }),
-            });
-            if (res.ok) {
-                rememberEmail();
-                onClose();
-            } else {
-                setError(res.status === 400 ? t("invalid") : t("failed"));
-            }
-        } catch {
-            setError(t("failed"));
-        } finally {
-            setSending(false);
-        }
-    }
-
     return (
         <Dialog open={open} onOpenChange={(value) => { if (!value) onClose(); }}>
-            <DialogContent className="eu-dialog" closeLabel={nav("close")} onCloseAutoFocus={(event) => {
+            <DialogContent className="eu-dialog cr-dialog" closeLabel={nav("close")} onCloseAutoFocus={(event) => {
                 event.preventDefault();
                 onRestoreFocus();
             }}>
+                <div className="cr-dialog-status" role="status">
+                    {ready ? <CircleCheck aria-hidden="true" /> : <Spinner aria-hidden="true" />}
+                    {ready ? t("gate.ready") : t("working")}
+                </div>
                 <DialogHeader>
-                    <DialogTitle>{t("title")}</DialogTitle>
-                    <DialogDescription>{t("body")}</DialogDescription>
+                    <DialogTitle>{t("gate.title")}</DialogTitle>
+                    <DialogDescription>{t("gate.body")}</DialogDescription>
                 </DialogHeader>
-                <form className="grid gap-3" onSubmit={submit}>
-                    <Label htmlFor="review-email">{t("emailLabel")}</Label>
-                    <Input
-                        id="review-email"
-                        type="email"
-                        placeholder={t("placeholder")}
-                        autoComplete="email"
-                        value={email}
-                        aria-invalid={error === t("invalid")}
-                        aria-describedby={error ? "review-email-error" : undefined}
-                        onChange={(e) => { setError(null); setEmail(e.target.value); }}
-                        required
-                    />
-                    {error && <Alert id="review-email-error" variant="destructive">{error}</Alert>}
-                    <Button type="submit" disabled={sending}>
-                        {t("submit")} {sending ? <Spinner aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
-                    </Button>
-                    <Button type="button" variant="outline" onClick={onClose}>{t("skip")}</Button>
-                    <p className="eu-note text-center">
-                        {t("note")}{" "}
-                        <a className="underline underline-offset-4" href={localePath(market, locale, "/privacy")}
-                            target="_blank" rel="noopener noreferrer">
-                            {waitlist("privacy")} <ArrowUpRight className="inline size-4" aria-hidden="true" />
-                        </a>
-                    </p>
-                </form>
+                <WaitlistForm emailOnly note={t("gate.note")} onJoined={onJoined} />
+                <Button type="button" variant="ghost" className="cr-skip" onClick={onClose}>
+                    {ready ? t("gate.view") : t("gate.skip")}
+                </Button>
             </DialogContent>
         </Dialog>
     );

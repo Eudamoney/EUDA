@@ -94,6 +94,23 @@ test.describe("touch navigation", () => {
 
     // Only check a linked local calculator, never depend on the public deployment.
     if (process.env.TAX_CALCULATOR_URL) {
+        test("the UK pie chart keeps a distinct colour for every category in both themes", async ({ page }) => {
+            await page.goto("http://uk.localhost:3001/tax-calculator/uk");
+            await page.getByText("Pie Chart", { exact: true }).tap();
+            for (const theme of ["light", "dark"]) {
+                if (theme === "dark") await page.locator(".eu-footer button").tap();
+                await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+                const dots = await page.locator(".tc-dot").evaluateAll(items =>
+                    items.map(item => getComputedStyle(item).backgroundColor)
+                );
+                const ring = await page.locator(".tc-ring").evaluate(el => getComputedStyle(el).backgroundImage);
+                expect(dots.length).toBeGreaterThan(1);
+                expect(new Set(dots).size).toBe(dots.length);
+                for (const colour of dots) expect(ring).toContain(colour);
+                await checkPage(page);
+            }
+        });
+
         test("the calculator language menu exposes the current language", async ({ page }) => {
             await page.setViewportSize({ width: 1366, height: 850 });
             await page.goto("/tax-calculator/spain");

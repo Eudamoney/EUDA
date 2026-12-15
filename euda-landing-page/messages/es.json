@@ -293,7 +293,9 @@
             "unreadable": "No hemos podido leer el archivo. Prueba con un PDF o unas fotos más nítidas.",
             "incomplete": "La revisión no ha terminado. Inténtalo de nuevo.",
             "busy": "Ahora mismo hay mucha demanda. Inténtalo de nuevo en un minuto.",
-            "failed": "Algo ha fallado. Inténtalo de nuevo."
+            "failed": "Algo ha fallado. Inténtalo de nuevo.",
+            "empty": "El archivo está vacío. Elige otro.",
+            "unchanged": "Se mantiene tu selección anterior. {reason}"
         },
         "reportTitle": "La revisión de tu contrato",
         "verdict": {
@@ -321,8 +323,8 @@
             "agencyFees": "Te cobran gastos de agencia",
             "noticeToLeave": "Salir antes de tiempo",
             "region": "Comunidad autónoma",
-            "months": "{n} meses",
-            "weeks": "{n} semanas",
+            "months": "{n, plural, one {# mes} other {# meses}}",
+            "weeks": "{n, plural, one {# semana} other {# semanas}}",
             "yes": "Sí",
             "no": "No",
             "notStated": "No indicado"
@@ -330,13 +332,22 @@
         "findingsTitle": "Lo que hemos encontrado",
         "noFindings": "No hay nada que destaque como injusto.",
         "severity": {
-            "illegal": "Contra la ley",
+            "illegal": "Posible incumplimiento legal",
             "high_risk": "Riesgo alto",
             "negotiate": "Para negociar",
             "missing": "Falta"
         },
         "clause": "En tu contrato",
-        "law": "Ley",
+        "law": "Referencias legales",
+        "opensNewTab": "(se abre en una pestaña nueva)",
+        "reviewedEdition": "Versión de 2023",
+        "editionNote": "La revisión usa la versión de la Ley de Arrendamientos Urbanos (LAU) del 25 de mayo de 2023. El texto actual del BOE incluye cambios posteriores.",
+        "jumpTo": "Ir a una sección del informe",
+        "jumpFindings": "{n, plural, one {# punto a revisar} other {# puntos a revisar}}",
+        "jumpChanges": "{n, plural, one {# cambio sugerido} other {# cambios sugeridos}}",
+        "copyChange": "Copiar texto sugerido",
+        "copied": "Texto copiado.",
+        "copyFailed": "Selecciona el texto sugerido y cópialo manualmente.",
         "whatToDo": "Qué hacer",
         "changesTitle": "Cambios sugeridos",
         "changeReason": "Por qué",
@@ -349,21 +360,25 @@
         "how1Title": "Sube",
         "how1Body": "Elige un PDF de ejemplo o fotos sin datos personales. No hace falta registrarse.",
         "how2Title": "Lo revisamos",
-        "how2Body": "La IA compara el texto con una selección de fuentes sobre la LAU, las subidas del alquiler y la jurisprudencia.",
+        "how2Body": "La IA revisa el contrato con la LAU de mayo de 2023, normas sobre la actualización de la renta y sentencias seleccionadas.",
         "how3Title": "Recibes un plan",
-        "how3Body": "Qué es justo, qué va contra la ley, qué preguntar a tu casero y qué guardar.",
+        "how3Body": "Consulta las cláusulas que conviene revisar, las referencias legales disponibles y qué preguntar a tu casero.",
         "shareText": "Revisa gratis tu contrato de alquiler con EUDA 🇪🇸",
         "gate": {
-            "title": "¿Te apuntas a la lista de Euda?",
-            "body": "Verás el informe en esta página. Si quieres, puedes apuntarte para recibir un correo cuando lancemos Euda.",
-            "emailLabel": "Email",
-            "placeholder": "tu@email.com",
-            "submit": "Apúntate a la lista",
-            "skip": "Continuar sin apuntarme",
-            "note": "Recibirás el informe en cualquier caso. Puedes darte de baja cuando quieras.",
-            "invalid": "Introduce un email válido.",
-            "failed": "Algo ha fallado. Inténtalo de nuevo."
+            "title": "Ahorra para el alquiler con Euda",
+            "body": "Cambia a una tarifa de luz o fibra más barata y destina el ahorro al alquiler. Apúntate y te avisaremos por correo cuando lancemos Euda.",
+            "note": "Puedes darte de baja cuando quieras.",
+            "ready": "Tu informe está listo",
+            "view": "Ver mi informe sin apuntarme",
+            "skip": "Continuar sin apuntarme"
         },
-        "ready": "Listo para subir"
+        "ready": "Listo para revisar",
+        "selected": "Archivo seleccionado",
+        "pdfSelected": "1 PDF seleccionado",
+        "photosSelected": "{n} de 6 fotos seleccionadas",
+        "replace": "Cambiar archivo",
+        "replacePdf": "Cambiar a PDF",
+        "addPages": "Añadir páginas",
+        "reviewNotice": "Usa una copia ficticia o totalmente anonimizada. Al solicitar la revisión, aceptas enviarla a Anthropic para su análisis con IA. El plazo habitual de conservación es de hasta 30 días, con excepciones."
     }
 }
