@@ -44,6 +44,18 @@ for (const theme of ["light", "dark"]) {
     });
 }
 
+test("the desktop terrace crop has enough image height without upscaling", async ({ page }) => {
+    await page.setViewportSize({ width: 1518, height: 900 });
+    await page.goto("/en");
+    const photo = page.locator(".eu-terrace img");
+    await photo.scrollIntoViewIfNeeded();
+    const { source, frame } = await photo.evaluate(async (img: HTMLImageElement) => {
+        await img.decode();
+        return { source: img.naturalHeight, frame: img.clientHeight };
+    });
+    expect(source).toBeGreaterThanOrEqual(frame);
+});
+
 test("reduced motion keeps the hero still and keyboard focus returns after the dialog", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/en");
@@ -56,6 +68,31 @@ test("reduced motion keeps the hero still and keyboard focus returns after the d
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
 });
+
+for (const { path, label, currency } of [
+    { path: "/", label: "Ahorro al mes", currency: "€" },
+    { path: "/en", label: "Monthly savings", currency: "€" },
+    { path: "http://uk.localhost:3001/", label: "Monthly savings", currency: "£" },
+]) {
+    test(`Rent Pot example uses the local currency and updates both totals on ${path}`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        if (path === "/") await page.setViewportSize({ width: 320, height: 680 });
+        await page.goto(path);
+        const slider = page.getByRole("slider", { name: new RegExp(label) });
+        const totals = page.locator(".eu-example dd");
+        const money = (value: number) => path === "/" ? `${value} ${currency}` : `${currency}${value}`;
+        await expect(page.locator(".eu-pot strong")).toContainText(currency);
+        await expect(slider).toHaveValue("18");
+        await expect(totals).toHaveText([money(108), money(216)]);
+        await slider.press("ArrowRight");
+        await expect(totals).toHaveText([money(114), money(228)]);
+        await slider.press("Home");
+        await expect(totals).toHaveText([money(0), money(0)]);
+        await slider.press("End");
+        await expect(totals).toHaveText([money(300), money(600)]);
+        await checkPage(page);
+    });
+}
 
 test.describe("touch navigation", () => {
     test.use({ hasTouch: true, viewport: { width: 375, height: 812 }, contextOptions: { reducedMotion: "reduce" } });

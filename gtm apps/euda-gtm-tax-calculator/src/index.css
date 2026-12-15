@@ -8,8 +8,8 @@
 .tc-wrap { width: min(89%, 1140px); margin-inline: auto; overflow-wrap: anywhere; }
 .tc-hero { padding-block: clamp(2.4rem, 5vw, 5rem) 2.5rem; }
 .tc-eyebrow { display: inline-flex; gap: .55rem; font-weight: 650; color: var(--brand-ink); }
-.tc-h1 { font-size: clamp(2.35rem, 5vw, 4.2rem); line-height: 1.03; font-weight: 630; letter-spacing: -.055em; text-wrap: balance; margin-block: 1rem; }
-.tc-h2, .tc-h3 { font-weight: 625; line-height: 1.12; letter-spacing: -.04em; }
+.tc-h1 { font-size: clamp(2.35rem, 5vw, 4.2rem); line-height: 1.03; font-weight: 760; letter-spacing: -.06em; text-wrap: balance; margin-block: 1rem; }
+.tc-h2, .tc-h3 { font-weight: 700; line-height: 1.12; letter-spacing: -.04em; }
 .tc-h2 { font-size: clamp(1.7rem, 3vw, 2.25rem); }
 .tc-h3 { font-size: 1.4rem; }
 .tc-lead { font-size: 1.2rem; letter-spacing: -.02em; }
@@ -71,8 +71,8 @@
 /* The same category colours drive the ring and its legend. */
 .tc-chart {
   --chart-1: var(--brand-ink);
-  --chart-2: var(--aqua);
-  --chart-3: var(--navy);
+  --chart-2: var(--mint);
+  --chart-3: var(--pine);
   --chart-4: #e2a35a;
   --chart-5: #258d81;
   --chart-6: #836ca2;

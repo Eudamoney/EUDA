@@ -13,6 +13,18 @@ import { Wordmark } from "./wordmark";
 
 type ShareTool = { title: string; text: string };
 
+// A keypress during hydration can open a menu before Radix has registered
+// its keyboard listener. Only intervene if focus stays on the menu itself.
+function focusMenuEntry(event: React.FocusEvent<HTMLDivElement>) {
+    const menu = event.currentTarget;
+    if (event.target !== menu || !menu.matches(":focus-visible")) return;
+    queueMicrotask(() => {
+        if (document.activeElement === menu) {
+            menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+        }
+    });
+}
+
 function ShareButton({ share }: { share: ShareTool }) {
     const t = useTranslations("nav");
     const [status, setStatus] = useState<"linkCopied" | "shareFailed" | null>(null);
@@ -112,7 +124,7 @@ export function Header({ path = "/", share, onLocaleChange }: {
                         <DropdownMenuTrigger asChild>
                             <Button variant="ghost">{t("tools")} <ChevronDown aria-hidden="true" /></Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent portalled={false} align="start" sideOffset={10}>
+                        <DropdownMenuContent portalled={false} align="start" sideOffset={10} onFocus={focusMenuEntry}>
                             {tools.map(({ label, href, icon: Icon }) => (
                                 <DropdownMenuItem key={href} asChild>
                                     <a href={href}>
@@ -136,7 +148,7 @@ export function Header({ path = "/", share, onLocaleChange }: {
                                     <Globe aria-hidden="true" /> {locale.toUpperCase()} <ChevronDown aria-hidden="true" />
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent portalled={false} align="end" sideOffset={10}>
+                            <DropdownMenuContent portalled={false} align="end" sideOffset={10} onFocus={focusMenuEntry}>
                                 {market.locales.map((lang) => (
                                     <DropdownMenuItem key={lang} asChild>
                                         {languageOption(lang)}

@@ -8,9 +8,8 @@
             "es": "Coming soon to Spain",
             "uk": "Coming soon to the UK"
         },
-        "headline": "Make rent",
-        "headline2": "work for you.",
-        "subheadline": "Pay your rent with Euda. Switch to a better deal on energy or broadband and the savings go straight into your Rent Pot."
+        "headline": "Make rent <line>work for <emphasis>you.</emphasis></line>",
+        "subheadline": "Pay rent with Euda. Switch to a better deal on energy or broadband and the savings go straight into your Rent Pot."
     },
     "preview": {
         "caption": "Example rent payment and Rent Pot balance",
@@ -53,7 +52,13 @@
         "access": "Access to homes from participating landlords",
         "contract": "A rental contract review you can try today",
         "try": "Check your contract",
-        "note": "The payment, balance and monthly savings are examples. Actual savings depend on your rent, bills and which offers you choose."
+        "note": "The payment, balance and monthly savings are examples. Actual savings depend on your rent, bills and which offers you choose.",
+        "example": {
+            "title": "Your Rent Pot in numbers",
+            "monthly": "Monthly savings",
+            "halfYear": "After 6 months",
+            "year": "After a year"
+        }
     },
     "about": {
         "title": "Built by renters, for renters.",

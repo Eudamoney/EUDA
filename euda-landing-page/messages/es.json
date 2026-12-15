@@ -8,8 +8,7 @@
             "es": "Próximamente en España",
             "uk": "Próximamente en Reino Unido"
         },
-        "headline": "Que tu alquiler",
-        "headline2": "cuente.",
+        "headline": "Que tu alquiler <line><emphasis>cuente.</emphasis></line>",
         "subheadline": "Paga el alquiler con Euda. Si cambias a una tarifa de luz o fibra más barata, el ahorro va directo a tu Hucha de Alquiler."
     },
     "preview": {
@@ -53,7 +52,13 @@
         "access": "Acceso a viviendas de propietarios que colaboran con Euda",
         "contract": "Revisión del contrato de alquiler disponible desde hoy",
         "try": "Revisa tu contrato",
-        "note": "El pago, el saldo y el ahorro mensual son ejemplos. El ahorro real depende de tu alquiler, de tus facturas y de las ofertas que elijas."
+        "note": "El pago, el saldo y el ahorro mensual son ejemplos. El ahorro real depende de tu alquiler, de tus facturas y de las ofertas que elijas.",
+        "example": {
+            "title": "Tu hucha, en números",
+            "monthly": "Ahorro al mes",
+            "halfYear": "En 6 meses",
+            "year": "En un año"
+        }
     },
     "about": {
         "title": "De inquilinos para inquilinos.",
