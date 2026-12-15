@@ -14,6 +14,6 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-    // Match all pathnames except for API routes, static files, and tax calculator rewrites
-    matcher: ['/', '/(en|es)/:path*', '/((?!api|_next|_vercel|tax-calculator|.*\\..*).*)']
+    // The standalone rent pilot has no locale prefix or landing-page scripts.
+    matcher: ['/', '/(en|es)/:path*', '/((?!api|_next|_vercel|tax-calculator|rent-check(?:/|$)|.*\\..*).*)']
 };
