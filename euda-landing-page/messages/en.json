@@ -1,7 +1,7 @@
 {
     "meta": {
         "title": "Euda – Make rent work for you",
-        "description": "Pay your rent with Euda. Switch to a better deal on energy or broadband and the savings go straight into your Rent Pot."
+        "description": "Build a renter profile from your rent history. Discover how switching energy or broadband through Euda could earn you cashback in your Rent Pot."
     },
     "hero": {
         "launch": {
@@ -9,14 +9,16 @@
             "uk": "Coming soon to the UK"
         },
         "headline": "Make rent <line>work for <emphasis>you.</emphasis></line>",
-        "subheadline": "Pay rent with Euda. Switch to a better deal on energy or broadband and the savings go straight into your Rent Pot."
+        "subheadline": "Show landlords your track record as a renter. Switch energy or broadband through Euda and you could earn cashback in your Rent Pot."
     },
     "preview": {
-        "caption": "Example rent payment and Rent Pot balance",
+        "caption": "Example rent payment and Rent Pot preview",
         "rent": "Rent paid",
         "pot": "Rent Pot",
-        "growth": "{amount} this month",
-        "noteLink": "About these example amounts"
+        "goal": "First-year goal",
+        "bills": "Cashback",
+        "referrals": "+ Referral rewards",
+        "noteLink": "About this Rent Pot example"
     },
     "trust": {
         "rent": {
@@ -34,30 +36,31 @@
     },
     "journey": {
         "label": "How it works",
-        "title": "Build your Rent Pot.",
-        "bank": {
-            "title": "Connect your bank",
-            "body": "Once Euda launches, link the account you use to pay rent through open banking. Euda uses your rent payments to build your renter profile."
+        "title": "Your Rent\u00a0Pot, explained.",
+        "sources": {
+            "title": "Where does the money come from?",
+            "body": "When you switch energy or broadband through Euda, the provider may pay us a commission. We plan to put part of that commission into your Rent Pot. You keep any savings on your bills, too."
         },
-        "bills": {
-            "title": "Find better deals on bills",
-            "body": "Switch your energy or broadband to a better deal. The difference goes into your Rent Pot each month."
+        "rent": {
+            "title": "Do I earn money just by paying rent?",
+            "body": "Paying rent alone doesn’t guarantee cashback. Linking your bank account will let you build a renter profile from your payment history. We also plan to reward you for inviting other renters to Euda."
         },
-        "friends": {
-            "title": "Invite other renters",
-            "body": "Invite friends who rent to join Euda. Referrals are another way to add to your Rent Pot."
+        "payout": {
+            "title": "When and how can I use my Rent Pot?",
+            "body": "We plan to pay you the cashback you build up in your pot. Your monthly rent stays the same. We’re still working out when and how you’ll receive the money."
         },
         "benefits": "More than savings.",
         "profile": "A renter profile that reflects your payment history",
         "access": "Access to homes from participating landlords",
         "contract": "A rental contract review you can try today",
         "try": "Check your contract",
-        "note": "The payment, balance and monthly savings are examples. Actual savings depend on your rent, bills and which offers you choose.",
         "example": {
-            "title": "Your Rent Pot in numbers",
-            "monthly": "Monthly savings",
-            "halfYear": "After 6 months",
-            "year": "After a year"
+            "title": "A little more back.",
+            "goal": "Our goal for your first 12 months",
+            "note": "This estimate assumes you switch both energy and broadband and refer two renters in your first year paying rent with Euda. Rewards vary and aren’t guaranteed.",
+            "uk": "Switching providers and inviting friends could both grow your Rent Pot.",
+            "ukNote": "The rent payment is an example. Cashback depends on the offers you qualify for and isn’t guaranteed.",
+            "replay": "Replay the Rent Pot animation"
         }
     },
     "about": {

@@ -4,6 +4,9 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 const nextConfig: NextConfig = {
+    // Both markets received the previous build's CSS alongside new HTML.
+    // Recompile production assets from source. Keep the local dev cache.
+    experimental: { turbopackFileSystemCacheForBuild: false },
     // The contract review reads the Spanish law files at runtime: ship them with that route.
     outputFileTracingIncludes: {
         '/api/contract-review': ['./legal/es/**/*', './legal/uk/**/*'],

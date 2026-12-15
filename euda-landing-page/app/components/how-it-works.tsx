@@ -1,12 +1,12 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight, Check, Clock3, PiggyBank, UserRoundCheck } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { localePath, type Market } from "@/i18n/markets";
-import { RentExample } from "./rent-example";
+import { RentPot } from "./rent-example";
 
-export function HowItWorks({ market, monthlySaving }: { market: Market; monthlySaving: number }) {
+export function HowItWorks({ market, goal }: { market: Market; goal: string | null }) {
     const t = useTranslations("journey");
     const locale = useLocale();
 
@@ -16,11 +16,15 @@ export function HowItWorks({ market, monthlySaving }: { market: Market; monthlyS
                 <div>
                     <p className="eu-kicker">{t("label")}</p>
                     <h2 id="how-title">{t("title")}</h2>
-                    <Accordion type="single" collapsible defaultValue="bank">
-                        {["bank", "bills", "friends"].map((key, index) => (
+                    <Accordion type="single" collapsible defaultValue="sources">
+                        {([
+                            ["sources", PiggyBank],
+                            ["rent", UserRoundCheck],
+                            ["payout", Clock3],
+                        ] as const).map(([key, Icon]) => (
                             <AccordionItem key={key} value={key}>
                                 <AccordionTrigger>
-                                    <span aria-hidden="true">{index + 1}</span>
+                                    <span aria-hidden="true"><Icon size={18} /></span>
                                     {t(`${key}.title`)}
                                 </AccordionTrigger>
                                 <AccordionContent>{t(`${key}.body`)}</AccordionContent>
@@ -28,12 +32,22 @@ export function HowItWorks({ market, monthlySaving }: { market: Market; monthlyS
                         ))}
                     </Accordion>
                 </div>
-                <div>
-                    <RentExample monthly={monthlySaving} labels={{
-                        title: t("example.title"), monthly: t("example.monthly"),
-                        halfYear: t("example.halfYear"), year: t("example.year"),
-                    }} />
-                    <p className="eu-note" id="amounts-note" tabIndex={-1}>* {t("note")}</p>
+                <div className="eu-example">
+                    <h3>{t("example.title")}</h3>
+                    <div className="eu-example-art">
+                        <div>
+                            {goal ? (
+                                <>
+                                    <p>{t("example.goal")}</p>
+                                    <strong>{goal}</strong>
+                                </>
+                            ) : <p>{t("example.uk")}</p>}
+                        </div>
+                        <RentPot replayLabel={t("example.replay")} />
+                    </div>
+                    <p className="eu-note" id="amounts-note" tabIndex={-1}>
+                        * {goal ? t("example.note") : t("example.ukNote")}
+                    </p>
                 </div>
             </div>
             <div className="eu-benefits">

@@ -7,14 +7,14 @@ The page has two jobs before launch. A renter should understand how money gets i
 | What the original page showed | Design decision |
 |---|---|
 | A building filled the first screen. The product looked like a property search service at a glance. | Lead with a renter checking a phone. Keep the building alongside the section on finding a future home. |
-| A rent payment, a balance and a monthly saving appeared together. The relationship between the figures was unclear. | Explain that the savings come from switching bills. Start the slider at 18 per month, which gives the same 108 shown in the preview after six months. Keep the example disclosure by the totals. |
+| The slider projected €216 in a year by default and let visitors raise it to €600. | Show Spain’s first-year goal of around €100 in the preview and the illustration. Leave out interim balances until the timing is known. The UK page explains potential savings without estimating an amount. |
 | The available contract checker sat inside a list of future benefits. | Give the checker a dedicated action below the benefits. The header still offers both tools, including in the mobile menu. |
 | The photograph set the colours on the homepage while the tools relied on interface colours. | Carry the same pine, mint, typography and button treatments through the site. Keep financial figures and labels as localised text. |
 
 ## What informed the design
 
-- [Wise](https://wise.com/gb/) puts a working transfer example near the account pitch. Euda borrows that immediacy with one adjustable figure and two totals. Visitors can try it without entering personal information.
-- [Stripe](https://stripe.com/gb) pairs product explanations with concrete interface examples. The Euda preview shows a completed rent payment and a separate savings balance. The check and the chart draw attention to those two events.
+- [Wise](https://wise.com/gb/) puts a working transfer example near the account pitch. Euda pairs the Rent Pot questions with a jar that fills as it comes into view. Visitors can replay it, and those who prefer reduced motion see the filled jar.
+- [Stripe](https://stripe.com/gb) pairs product explanations with concrete interface examples. Euda separates the example rent payment from the Rent Pot goal and links the goal to its explanation.
 - [Revolut](https://www.revolut.com/) gives the first screen a short headline and one main action. Euda keeps the launch location visible and makes the waitlist the primary action in both languages.
 
 ## Visual guidance

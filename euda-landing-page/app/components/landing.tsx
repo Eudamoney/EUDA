@@ -1,22 +1,16 @@
 import Image from "next/image";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowDown, ArrowUpRight, Check, House, MessageCircle, PiggyBank, ShieldCheck, UserRoundCheck, Wallet } from "lucide-react";
+import { ArrowDown, Check, House, MessageCircle, PiggyBank, ShieldCheck, UserRoundCheck, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { marketForHost, type Market } from "@/i18n/markets";
+import { marketForHost } from "@/i18n/markets";
 import { Header } from "./header";
 import { Hero } from "./hero";
 import { HowItWorks } from "./how-it-works";
 import { WaitlistButton } from "./waitlist-form";
 
-const monthlySaving = 18;
-
-async function RentPreview({ market }: { market: Market }) {
+async function RentPreview({ rent, goal }: { rent: string; goal: string | null }) {
     const t = await getTranslations("preview");
-    const locale = await getLocale();
-    const currency = new Intl.NumberFormat(locale === "es" ? "es-ES" : "en-GB", {
-        style: "currency", currency: market.currency, useGrouping: "always",
-    });
     const curve = "M2 57C11 57 16 45 24 46S35 50 42 43 52 28 60 31 70 38 78 28 87 18 95 19 105 13 116 6";
 
     return (
@@ -38,17 +32,17 @@ async function RentPreview({ market }: { market: Market }) {
                 <span className="eu-house"><House aria-hidden="true" /></span>
                 <div>
                     <p>{t("rent")}</p>
-                    <strong>{currency.format(1200)}</strong>
+                    <strong>{rent}</strong>
                 </div>
                 <span className="eu-check"><Check aria-hidden="true" /></span>
             </div>
             <div className="eu-pot">
                 <p><PiggyBank aria-hidden="true" />{t("pot")}</p>
-                <strong>
-                    {currency.format(monthlySaving * 6)}
+                <strong className={goal ? undefined : "eu-pot-sources"}>
+                    {goal ?? t("bills")}
                     <a href="#amounts-note" aria-label={t("noteLink")}>*</a>
                 </strong>
-                <span><ArrowUpRight aria-hidden="true" />{t("growth", { amount: currency.format(monthlySaving) })}</span>
+                <span>{goal ? t("goal") : t("referrals")}</span>
                 <svg className="eu-chart" viewBox="0 0 124 72" fill="none" aria-hidden="true">
                     <defs>
                         <linearGradient id="area" x2="0" y2="1">
@@ -68,6 +62,13 @@ async function RentPreview({ market }: { market: Market }) {
 export async function Landing() {
     const t = await getTranslations();
     const market = marketForHost((await headers()).get("host"));
+    const locale = await getLocale() === "es" ? "es-ES" : "en-GB";
+    const money = { style: "currency", currency: market.currency, useGrouping: "always" } as const;
+    const rent = new Intl.NumberFormat(locale, money).format(1200);
+    // The first-year estimate is specific to Spain, including its English page.
+    const goal = market.id === "es"
+        ? new Intl.NumberFormat(locale, { ...money, maximumFractionDigits: 0 }).format(100)
+        : null;
 
     return (
         <div className="eu-home">
@@ -98,7 +99,7 @@ export async function Landing() {
                                 </a>
                             </div>
                         </div>
-                        <RentPreview market={market} />
+                        <RentPreview rent={rent} goal={goal} />
                     </div>
                 </Hero>
 
@@ -116,7 +117,7 @@ export async function Landing() {
                     </ul>
                 </div>
 
-                <HowItWorks market={market} monthlySaving={monthlySaving} />
+                <HowItWorks market={market} goal={goal} />
 
                 <section className="eu-about" id="about" tabIndex={-1} aria-labelledby="about-title">
                     <div className="eu-wrap">

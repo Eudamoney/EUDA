@@ -1,7 +1,7 @@
 {
     "meta": {
         "title": "Euda – Que tu alquiler cuente",
-        "description": "Paga el alquiler con Euda. Si cambias a una tarifa de luz o fibra más barata, el ahorro va directo a tu Hucha de Alquiler."
+        "description": "Crea tu perfil de inquilino con tu historial de pagos. Descubre cómo sumar dinero a tu Hucha de Alquiler al cambiar de compañía de luz o fibra con Euda."
     },
     "hero": {
         "launch": {
@@ -9,14 +9,16 @@
             "uk": "Próximamente en Reino Unido"
         },
         "headline": "Que tu alquiler <line><emphasis>cuente.</emphasis></line>",
-        "subheadline": "Paga el alquiler con Euda. Si cambias a una tarifa de luz o fibra más barata, el ahorro va directo a tu Hucha de Alquiler."
+        "subheadline": "Demuestra que pagas el alquiler a tiempo. Si cambias de compañía de luz o fibra con Euda, podrías sumar dinero a tu Hucha de Alquiler."
     },
     "preview": {
-        "caption": "Ejemplo de pago de alquiler y saldo de la hucha",
+        "caption": "Ejemplo de pago del alquiler y vista previa de la hucha",
         "rent": "Alquiler pagado",
         "pot": "Hucha de Alquiler",
-        "growth": "{amount} este mes",
-        "noteLink": "Sobre estos importes de ejemplo"
+        "goal": "Objetivo a 12 meses",
+        "bills": "Recompensas",
+        "referrals": "+ Recompensas por invitar",
+        "noteLink": "Sobre este ejemplo de la Hucha de Alquiler"
     },
     "trust": {
         "rent": {
@@ -34,30 +36,31 @@
     },
     "journey": {
         "label": "Cómo funciona",
-        "title": "Haz crecer tu hucha.",
-        "bank": {
-            "title": "Conecta tu banco",
-            "body": "Cuando lancemos Euda, vincula la cuenta desde la que pagas el alquiler mediante banca abierta. Con tu historial de pagos crearemos tu perfil de inquilino."
+        "title": "Así funciona tu hucha.",
+        "sources": {
+            "title": "¿De dónde sale el dinero?",
+            "body": "Si cambias de compañía de luz o fibra con Euda, la nueva compañía puede pagarnos una comisión. Queremos ingresar parte de esa comisión en tu Hucha de Alquiler. Además, lo que ahorres en tus facturas es tuyo."
         },
-        "bills": {
-            "title": "Ahorra en tus facturas",
-            "body": "Cambia a una tarifa de luz o de fibra más económica. Cada mes, la diferencia se suma a tu Hucha de Alquiler."
+        "rent": {
+            "title": "¿Gano dinero solo por pagar el alquiler?",
+            "body": "Pagar el alquiler por sí solo no garantiza una recompensa. Al vincular tu cuenta bancaria, podrás crear tu perfil de inquilino con tu historial de pagos. También queremos premiarte por invitar a otros inquilinos a Euda."
         },
-        "friends": {
-            "title": "Invita a otros inquilinos",
-            "body": "Invita a tus amigos que viven de alquiler a unirse a Euda. Las recomendaciones son otra forma de sumar dinero a tu hucha."
+        "payout": {
+            "title": "¿Cuándo y cómo podré usar el dinero?",
+            "body": "Nuestra idea es pagarte el dinero que acumules en tu hucha. Tu alquiler mensual seguirá siendo el mismo. Aún estamos definiendo cuándo y cómo recibirás el dinero."
         },
         "benefits": "Más que ahorro.",
         "profile": "Un perfil de inquilino que refleja tu historial de pagos",
         "access": "Acceso a viviendas de propietarios que colaboran con Euda",
         "contract": "Revisión del contrato de alquiler disponible desde hoy",
         "try": "Revisa tu contrato",
-        "note": "El pago, el saldo y el ahorro mensual son ejemplos. El ahorro real depende de tu alquiler, de tus facturas y de las ofertas que elijas.",
         "example": {
-            "title": "Tu hucha, en números",
-            "monthly": "Ahorro al mes",
-            "halfYear": "En 6 meses",
-            "year": "En un año"
+            "title": "Un poco más para ti.",
+            "goal": "Nuestro objetivo para tus primeros 12 meses",
+            "note": "Esta estimación supone que cambias de compañía de luz y de fibra y que invitas a dos inquilinos en tu primer año pagando el alquiler con Euda. Las recompensas varían y no están garantizadas.",
+            "uk": "Cambiar de compañía e invitar a amigos podría ayudarte a llenar tu Hucha de Alquiler.",
+            "ukNote": "El pago del alquiler es un ejemplo. Las recompensas dependen de las ofertas disponibles para ti y no están garantizadas.",
+            "replay": "Volver a ver la animación de la hucha"
         }
     },
     "about": {

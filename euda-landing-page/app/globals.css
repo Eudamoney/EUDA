@@ -127,7 +127,7 @@
 .eu-pot a { vertical-align: super; display: inline-block; min-height: 26px; min-width: 26px; font-size: .55em; line-height: 1; padding: .15em .38em; border-radius: 50%; color: var(--teal); --ring: var(--teal); }
 .eu-pot a:is(:hover,:focus-visible) { background: #d7fcec; }
 .eu-pot span { font-size: max(.85em, .7rem); font-weight: 680; color: #04704b; gap: .2em; }
-.eu-pot span svg { width: 1.15em; height: 1.15em; stroke-width: 2.5; }
+.eu-pot .eu-pot-sources { font-size: 1.6em; margin-block: .35em .2em; }
 .eu-chart { position: absolute; width: 32%; right: 6%; bottom: 22%; color: #00b675; }
 
 .eu-assurances { background: var(--muted); }
@@ -141,7 +141,7 @@
 .eu-assurances strong { font-size: 1.18rem; letter-spacing: -.035em; font-weight: 730; }
 .eu-assurances p { font-size: 1rem; color: var(--muted-foreground); margin-top: .18rem; letter-spacing: -.018em; }
 
-/* Walkthrough and adjustable savings example */
+/* Rent Pot questions and first-year illustration */
 .eu-journey { padding-block: var(--section-space); }
 .eu-steps, .eu-benefits { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; align-items: center; }
 .eu-h2 { font-size: clamp(2.4rem, 4vw, 4rem); line-height: 1.04; letter-spacing: -.055em; font-weight: 720; text-wrap: balance; }
@@ -170,38 +170,29 @@
     background: var(--pine);
     border-radius: 2rem;
 }
-.eu-example h3 { font-weight: 680; letter-spacing: -.045em; line-height: 1.15; font-size: clamp(1.6rem, 2.5vw, 2.4rem); }
-.eu-example label, .eu-limits { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
-.eu-example label { margin-top: 2rem; letter-spacing: -.02em; font-size: 1.1rem; }
-.eu-example strong { font-size: 1.55rem; letter-spacing: -.04em; font-weight: 650; }
-.eu-example input {
-    appearance: none;
-    display: block;
-    width: 100%;
+.eu-example h3 { font-weight: 720; letter-spacing: -.05em; line-height: 1.06; font-size: clamp(1.75rem, 2.8vw, 2.8rem); text-wrap: balance; }
+.eu-example-art { display: grid; grid-template-columns: 1fr 46%; gap: .75rem; align-items: center; margin-block: 1.2rem 1.65rem; }
+.eu-example-art p { font-size: clamp(1.05rem, 1.5vw, 1.35rem); font-weight: 550; line-height: 1.3; letter-spacing: -.025em; text-wrap: balance; }
+.eu-example-art strong { display: block; color: var(--mint); font-weight: 780; font-size: clamp(3.4rem, 6vw, 5.65rem); line-height: 1.05; letter-spacing: -.065em; margin-top: .12em; white-space: nowrap; }
+.eu-jar { position: relative; }
+.eu-jar > svg { width: 100%; }
+.eu-jar button {
+    display: none;
+    position: absolute;
+    bottom: -.5rem;
+    right: -.75rem;
+    place-items: center;
+    width: 44px;
     height: 44px;
-    cursor: pointer;
-    background: linear-gradient(var(--mint) 0 0) left center no-repeat, linear-gradient(#48716b 0 0) left center no-repeat;
-}
-.eu-example input::-webkit-slider-thumb {
-    appearance: none;
-    background: var(--mint);
-    width: 26px;
-    height: 26px;
     border-radius: 50%;
-    border: 4px solid white;
+    background: var(--pine);
+    color: var(--mint);
+    border: 1px solid #56877b;
 }
-.eu-example input::-moz-range-thumb { background: var(--mint); width: 18px; height: 18px; border-radius: 50%; border: 4px solid white; }
-@media (forced-colors: active) {
-    .eu-example input { appearance: auto; }
-    .eu-example input::-webkit-slider-thumb { appearance: auto; }
-}
-.eu-limits { color: #bbdbd2; font-size: .92rem; }
-.eu-example dl { display: grid; grid-template-columns: 1fr 1fr; margin-top: 1.8rem; border-top: 1px solid #48716b; padding-top: 1.5rem; gap: 1rem; }
-.eu-example dt { letter-spacing: -.015em; }
-.eu-example dd { font-weight: 730; color: var(--mint); font-size: clamp(2.1rem, 3.8vw, 3.8rem); line-height: 1.15; letter-spacing: -.055em; margin-top: .3rem; }
+.eu-jar button:is(:hover, :focus-visible) { background: var(--mint); color: var(--pine); }
 .eu-note { font-size: .9rem; color: var(--muted-foreground); line-height: 1.6; }
-.eu-journey .eu-note { font-size: .88rem; margin: 1rem .5rem 0; scroll-margin-block: 40vh; }
-.eu-journey .eu-note:target { color: var(--foreground); }
+.eu-example .eu-note { padding-top: 1.2rem; border-top: 1px solid #48716b; color: #c1e1d8; scroll-margin-block: 45vh; text-wrap: pretty; }
+.eu-example .eu-note:target { color: white; }
 
 .eu-benefits { margin-top: var(--section-space); }
 .eu-terrace { position: relative; overflow: hidden; border-radius: 2rem; aspect-ratio: 1.22; }
@@ -297,8 +288,9 @@
     .eu-intro .eu-button { padding-inline: 1rem; gap: .55rem; font-size: .94rem; }
     .eu-explore { font-size: .92rem; gap: .25rem; }
     .eu-example { padding: 1.6rem; border-radius: 1.5rem; }
-    .eu-example dt { font-size: .9rem; }
-    .eu-example label { font-size: 1rem; }
+    .eu-example-art p { font-size: 1rem; }
+    .eu-example-art strong { font-size: 11vw; }
+    .eu-jar button { bottom: -1.1rem; right: -1.05rem; }
     .eu-terrace { border-radius: 1.5rem; }
     .eu-about .eu-row { flex-direction: column; }
 }
@@ -313,6 +305,21 @@
     .eu-pot { bottom: -3%; }
 }
 @media (prefers-reduced-motion: no-preference) {
+    .eu-jar button { display: grid; }
+    .eu-filling .eu-coin { animation: deposit .65s ease-in backwards; }
+    .eu-filling > :nth-child(2) .eu-coin { animation-delay: .13s; }
+    .eu-filling > :nth-child(3) .eu-coin { animation-delay: .26s; }
+    .eu-filling > :nth-child(4) .eu-coin { animation-delay: .4s; }
+    .eu-filling > :nth-child(5) .eu-coin { animation-delay: .55s; }
+    .eu-filling > :nth-child(6) .eu-coin { animation-delay: .72s; }
+    .eu-filling > :nth-child(7) .eu-coin { animation: pop .4s var(--ease-out) 1.12s backwards; }
+    .eu-filling .eu-glints { transform-origin: center; animation: pop .46s var(--ease-out) 1.24s backwards; }
+    @keyframes deposit {
+        from { transform: translateY(-165px) rotate(-75deg); opacity: 0; }
+        20% { opacity: 1; }
+        72%, to { transform: none; }
+        87% { transform: translateY(-7px) rotate(4deg); }
+    }
     .eu-emphasis svg { animation: underline .55s var(--ease-out) .2s backwards; }
     .eu-rays { animation: pop .4s var(--ease-out) .35s backwards; }
     .eu-payment, .eu-pot { animation: rise .7s var(--ease-out) .12s backwards; }

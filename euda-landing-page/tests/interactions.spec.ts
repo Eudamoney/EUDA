@@ -56,6 +56,26 @@ test("the desktop terrace crop has enough image height without upscaling", async
     expect(source).toBeGreaterThanOrEqual(frame);
 });
 
+// Serving a cached pre-redesign stylesheet leaves the new HTML readable but breaks both grids.
+for (const path of ["/", "/en", "http://uk.localhost:3001/"]) {
+    test(`the portrait and Rent Pot have the current layout on ${path}`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.setViewportSize({ width: 1518, height: 900 });
+        await page.goto(path);
+        const portrait = page.locator(".eu-portrait");
+        const steps = page.locator(".eu-steps");
+        await expect(portrait).toHaveCSS("border-radius", "50%");
+        await expect(portrait).toHaveCSS("background-color", "rgb(86, 245, 178)");
+        await expect(page.locator(".eu-hero .eu-wrap")).toHaveCSS("display", "grid");
+        await expect(page.locator(".eu-example")).toHaveCSS("background-color", "rgb(6, 47, 42)");
+        await expect(page.locator(".eu-terrace")).toHaveCSS("position", "relative");
+        await expect(steps).toHaveCSS("display", "grid");
+        await expect(steps).toHaveCSS("grid-template-columns", /^[\d.]+px [\d.]+px$/);
+        await page.setViewportSize({ width: 375, height: 812 });
+        await expect(steps).toHaveCSS("grid-template-columns", /^[\d.]+px$/);
+    });
+}
+
 test("reduced motion keeps the hero still and keyboard focus returns after the dialog", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/en");
@@ -69,30 +89,54 @@ test("reduced motion keeps the hero still and keyboard focus returns after the d
     await expect(trigger).toBeFocused();
 });
 
-for (const { path, label, currency } of [
-    { path: "/", label: "Ahorro al mes", currency: "€" },
-    { path: "/en", label: "Monthly savings", currency: "€" },
-    { path: "http://uk.localhost:3001/", label: "Monthly savings", currency: "£" },
+for (const { path, goal, payout, answer } of [
+    { path: "/", goal: "100 €", payout: /Cuándo y cómo/, answer: /Aún estamos definiendo/ },
+    { path: "/en", goal: "€100", payout: /When and how/, answer: /still working out/ },
+    { path: "http://uk.localhost:3001/", goal: null, payout: /When and how/, answer: /still working out/ },
 ]) {
-    test(`Rent Pot example uses the local currency and updates both totals on ${path}`, async ({ page }) => {
+    test(`Rent Pot explains the estimate and access terms for ${path}`, async ({ page }) => {
         await page.emulateMedia({ reducedMotion: "reduce" });
         if (path === "/") await page.setViewportSize({ width: 320, height: 680 });
         await page.goto(path);
-        const slider = page.getByRole("slider", { name: new RegExp(label) });
-        const totals = page.locator(".eu-example dd");
-        const money = (value: number) => path === "/" ? `${value} ${currency}` : `${currency}${value}`;
-        await expect(page.locator(".eu-pot strong")).toContainText(currency);
-        await expect(slider).toHaveValue("18");
-        await expect(totals).toHaveText([money(108), money(216)]);
-        await slider.press("ArrowRight");
-        await expect(totals).toHaveText([money(114), money(228)]);
-        await slider.press("Home");
-        await expect(totals).toHaveText([money(0), money(0)]);
-        await slider.press("End");
-        await expect(totals).toHaveText([money(300), money(600)]);
+        const preview = page.locator(".eu-pot");
+        const example = page.locator(".eu-example");
+        const note = page.locator("#amounts-note");
+        await expect(page.locator(".eu-steps")).toContainText(/commission|comisión/);
+        await expect(page.getByRole("slider")).toHaveCount(0);
+        if (goal) {
+            await expect(preview).toContainText(goal);
+            await expect(example.locator("strong")).toHaveText(goal);
+            await expect(example).toContainText(/12 (months|meses)/);
+            await expect(note).toContainText(/estimate|estimación/);
+            await expect(note).toContainText(/two renters|dos inquilinos/);
+        } else {
+            await expect(page.locator(".eu-payment")).toContainText("£");
+            await expect(preview).toContainText("Cashback");
+            await expect(preview).not.toContainText(/[£€]/);
+            await expect(example).not.toContainText(/[£€]/);
+        }
+        await preview.getByRole("link").click();
+        await expect(note).toBeInViewport();
+        await expect(example.getByRole("button")).toHaveCount(0);
+        await expect(example.locator(".eu-coin").first()).toHaveCSS("animation-name", "none");
+        await page.getByRole("button", { name: payout }).press("Enter");
+        await expect(page.getByText(answer)).toBeVisible();
         await checkPage(page);
     });
 }
+
+test("the Rent Pot fills on scroll and can be replayed by keyboard", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/en");
+    const coin = page.locator(".eu-coin").first();
+    await expect(coin).toHaveCSS("animation-name", "none");
+    await page.locator(".eu-example").scrollIntoViewIfNeeded();
+    await expect(coin).toHaveCSS("animation-name", "deposit");
+    const first = await coin.evaluateHandle(element => element);
+    await page.getByRole("button", { name: /Replay the Rent Pot/ }).press("Enter");
+    await expect.poll(() => first.evaluate(element => element.isConnected)).toBe(false);
+    await expect(coin).toHaveCSS("animation-name", "deposit");
+});
 
 test.describe("touch navigation", () => {
     test.use({ hasTouch: true, viewport: { width: 375, height: 812 }, contextOptions: { reducedMotion: "reduce" } });
