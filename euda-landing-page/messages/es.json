@@ -1,51 +1,78 @@
 {
     "meta": {
-        "title": "EUDA - Que tu alquiler cuente",
-        "description": "EUDA destina una parte de lo que te cuesta el alquiler a una Hucha de Alquiler que crece. Pagas lo mismo. Tu casero cobra lo mismo."
+        "title": "Euda – Que tu alquiler cuente",
+        "description": "Paga el alquiler con Euda. Si cambias a una tarifa de luz o fibra más barata, el ahorro va directo a tu Hucha de Alquiler."
     },
     "hero": {
-        "headline": "Has pagado miles y miles en alquiler.",
-        "headline2": "¿Y qué has sacado de ello?",
-        "subheadline": "EUDA es la primera plataforma que destina una parte de lo que gastas en alquiler a algo que crece por ti. Pagas lo mismo. Tu casero cobra lo mismo.",
-        "subheadlineBold": "Solo que tú dejas de irte con las manos vacías."
+        "launch": {
+            "es": "Próximamente en España",
+            "uk": "Próximamente en Reino Unido"
+        },
+        "headline": "Que tu alquiler",
+        "headline2": "cuente.",
+        "subheadline": "Paga el alquiler con Euda. Si cambias a una tarifa de luz o fibra más barata, el ahorro va directo a tu Hucha de Alquiler."
+    },
+    "preview": {
+        "caption": "Ejemplo de pago de alquiler y saldo de la hucha",
+        "rent": "Alquiler pagado",
+        "pot": "Hucha de Alquiler",
+        "growth": "{amount} este mes",
+        "noteLink": "Sobre estos importes de ejemplo"
+    },
+    "trust": {
+        "rent": {
+            "title": "Sin comisiones",
+            "body": "Pagas el mismo alquiler de siempre."
+        },
+        "landlord": {
+            "title": "Sin trámites para tu casero",
+            "body": "Recibe el pago como siempre."
+        },
+        "bank": {
+            "title": "Conexión bancaria",
+            "body": "Tú eliges qué cuenta vincular."
+        }
+    },
+    "journey": {
+        "label": "Cómo funciona",
+        "title": "Haz crecer tu hucha.",
+        "bank": {
+            "title": "Conecta tu banco",
+            "body": "Cuando lancemos Euda, vincula la cuenta desde la que pagas el alquiler mediante banca abierta. Con tu historial de pagos crearemos tu perfil de inquilino."
+        },
+        "bills": {
+            "title": "Ahorra en tus facturas",
+            "body": "Cambia a una tarifa de luz o de fibra más económica. Cada mes, la diferencia se suma a tu Hucha de Alquiler."
+        },
+        "friends": {
+            "title": "Invita a otros inquilinos",
+            "body": "Invita a tus amigos que viven de alquiler a unirse a Euda. Las recomendaciones son otra forma de sumar dinero a tu hucha."
+        },
+        "benefits": "Más que ahorro.",
+        "profile": "Un perfil de inquilino que refleja tu historial de pagos",
+        "access": "Acceso a viviendas de propietarios que colaboran con Euda",
+        "contract": "Revisión del contrato de alquiler disponible desde hoy",
+        "try": "Revisa tu contrato",
+        "note": "El pago, el saldo y el ahorro mensual son ejemplos. El ahorro real depende de tu alquiler, de tus facturas y de las ofertas que elijas."
+    },
+    "about": {
+        "title": "De inquilinos para inquilinos.",
+        "body": "Cada mes pagamos por el lugar al que llamamos hogar. Creamos Euda porque creemos que años de pagar el alquiler a tiempo deberían contar a la hora de encontrar nuestra próxima casa.",
+        "launch": "Estamos preparando el lanzamiento. Apúntate para saber cuándo llegará Euda a tu ciudad o cuéntanos qué necesitas en nuestra comunidad."
     },
     "waitlist": {
-        "placeholder": "Tu email",
-        "cityPlaceholder": "Tu ciudad",
-        "button": "Apúntate",
+        "placeholder": "tu@ejemplo.com",
+        "button": "Apúntate a la lista",
         "joining": "Apuntándote...",
         "success": "¡Ya estás en la lista!",
         "emailLabel": "Email",
         "cityLabel": "Ciudad (opcional)",
         "genericError": "Algo ha fallado. Inténtalo de nuevo.",
-        "successBody": "Te escribiremos pronto.",
-        "alreadyJoined": "Ya estás en la lista de espera. Te escribiremos pronto.",
-        "invalidEmail": "Introduce un email válido."
-    },
-    "howItWorks": {
-        "title": "Así funciona",
-        "rentPot": "Hucha de Alquiler",
-        "noFees": "Sin comisiones",
-        "noCatches": "Sin letra pequeña",
-        "landlord": "Tu casero no tiene que hacer nada"
-    },
-    "socialProof": {
-        "text": "Creado por inquilinos de toda la vida, hartos de ver cómo se esfuma su dinero."
-    },
-    "about": {
-        "title": "Sobre EUDA",
-        "p1": "Se suponía que alquilar era temporal. Para la mayoría, ya no lo es.",
-        "p2pre": "Un inquilino medio dedica",
-        "p2bold": "el 40% de su sueldo neto",
-        "p2post": "al alquiler. Nada de eso vuelve.",
-        "p3": "Creemos que pagar el alquiler debería darte algo a cambio. Y ser un inquilino fiable y constante debería darte aún más.",
-        "p5": "Estamos construyendo esto ahora. Si alquilas y estás harto de ver cómo se esfuma tu dinero, apúntate."
-    },
-    "cta": {
-        "headline": "Que tu alquiler",
-        "headline2": "Cuente.",
-        "joinWaitlist": "Apúntate a la lista",
-        "joinCommunity": "Únete a la comunidad"
+        "successBody": "Te avisaremos por correo cuando lancemos Euda.",
+        "invalidEmail": "Introduce un email válido.",
+        "title": "Apúntate a la lista de Euda",
+        "description": "Al apuntarte, aceptas recibir avisos del lanzamiento de Euda por correo. Indica tu ciudad si quieres recibir novedades locales. Puedes darte de baja cuando quieras.",
+        "privacy": "Política de privacidad"
     },
     "nav": {
         "tools": "Herramientas",
@@ -57,146 +84,182 @@
         "themeToDark": "Cambiar a modo oscuro",
         "contractReview": "Revisa tu contrato de alquiler",
         "shareTool": "Compartir herramienta",
-        "linkCopied": "Enlace copiado"
+        "shareFailed": "No se ha podido compartir. Copia el enlace de la barra de direcciones.",
+        "linkCopied": "Enlace copiado",
+        "how": "Cómo funciona",
+        "menu": "Menú",
+        "close": "Cerrar",
+        "language": "Idioma",
+        "skip": "Saltar al contenido"
     },
     "footer": {
         "terms": "Términos",
         "privacy": "Privacidad",
         "contact": "Contacto",
-        "copyright": "© 2026 EUDA. Hecho con cariño.",
+        "copyright": "© 2026 Euda",
         "legalLinks": "Información legal"
     },
-    "journey": {
-        "eyebrow": "Tu primer año",
-        "phase1Title": "Configúralo. Empieza a ahorrar.",
-        "step1Title": "Conecta tu banco",
-        "step1Body": "Vincula tu cuenta de forma segura con open banking. Creamos tu perfil de inquilino.",
-        "step2Title": "Cambia tus suministros y tu fibra",
-        "step2Body": "Pasa tus facturas a mejores tarifas. Lo que ahorras va a tu Hucha de Alquiler.",
-        "step3Title": "Invita a tus amigos",
-        "step3Body": "Trae a amigos que también alquilan. Juntos, la hucha crece más rápido.",
-        "phase1Milestone": "en tu Hucha de Alquiler al sexto mes",
-        "phase2Title": "Más que dinero.",
-        "phase2Body": "Ser miembro mejora tu alquiler, no solo lo abarata.",
-        "unlockScore": "Puntuación de tu perfil de inquilino",
-        "unlock1": "Revisión de tu contrato de alquiler",
-        "unlock2": "Acceso a caseros honestos y justos con viviendas exclusivas",
-        "unlock3": "Herramientas para un alquiler más justo",
-        "note": "Cantidades de ejemplo. Lo que ahorres depende del importe de tu alquiler, tus facturas y las acciones que realices con nosotros.",
-        "noteLink": "Ver nota sobre las cantidades de ejemplo"
-    },
     "legal": {
-        "draftTitle": "Borrador",
-        "draftBody": "Esta página es un borrador. El texto entre [corchetes] está pendiente de confirmar por EUDA y su asesor legal.",
+        "updated": "Actualizado el 15 de diciembre de 2026",
+        "links": {
+            "retention": "Cuánto tiempo conserva Anthropic los datos",
+            "vercel": "Vercel Web Analytics",
+            "vercelDpa": "Condiciones de tratamiento de datos de Vercel",
+            "anthropicDpa": "Condiciones de tratamiento de datos de Anthropic",
+            "aepd": "Agencia Española de Protección de Datos (AEPD)",
+            "ico": "Autoridad de protección de datos del Reino Unido (ICO)"
+        },
         "privacy": {
             "title": "Política de privacidad",
-            "updated": "Última actualización: [fecha]",
+            "intro": "Puedes explorar Euda y usar la calculadora de impuestos sin registrarte. Apuntarte a la lista de espera y solicitar la revisión de un contrato son decisiones independientes.",
             "sections": [
                 {
-                    "heading": "Quiénes somos",
+                    "heading": "Quién se ocupa de tus datos",
                     "body": [
-                        "EUDA está gestionada por [razón social], [domicilio social], [número de registro / NIF]. Somos el responsable del tratamiento de los datos personales descritos aquí.",
-                        "Preguntas sobre tus datos: hello@euda.dev."
+                        "Euda es un proyecto de dos profesionales independientes. Decidimos conjuntamente cómo se utilizan los datos personales en esta web y compartimos la responsabilidad de su tratamiento. Puedes contactar con cualquiera de los dos a través del mismo correo para hacer una consulta, presentar una reclamación o ejercer tus derechos."
+                    ],
+                    "links": [
+                        "contact"
                     ]
                 },
                 {
-                    "heading": "Qué datos recogemos",
+                    "heading": "Lista de espera",
                     "body": [
-                        "Cuando te apuntas a la lista de espera recogemos tu email, la ciudad que indiques (opcional) y la fecha de registro.",
-                        "[Si se añaden los campos previstos: el mercado y el idioma en que te registraste, y la campaña publicitaria que te trajo a la web.]"
+                        "Al apuntarte, aceptas recibir avisos por correo sobre el lanzamiento. Necesitamos tu dirección de correo para escribirte. Puedes indicar tu ciudad si quieres recibir novedades locales. También registramos la versión de la web que usaste (España o Reino Unido), el idioma y la fecha y hora de alta.",
+                        "Tu consentimiento nos permite gestionar la lista y enviarte esos avisos. Guardamos los datos en un espacio privado de Vercel Blob y podemos exportar la lista para gestionar las invitaciones. Conservamos tu inscripción hasta que te des de baja o terminemos de enviar los avisos de lanzamiento, lo que ocurra antes. Para darte de baja, escríbenos desde el correo con el que te apuntaste."
+                    ],
+                    "links": [
+                        "contact"
                     ]
                 },
                 {
-                    "heading": "Para qué los usamos y base legal",
+                    "heading": "Calculadora de impuestos",
                     "body": [
-                        "Usamos tus datos para avisarte cuando EUDA llegue a tu ciudad y enviarte las novedades a las que te has apuntado.",
-                        "Base legal: [tu consentimiento / nuestro interés legítimo — pendiente de confirmar con nuestro asesor]."
+                        "La calculadora funciona en tu navegador. Tus ingresos, tu situación laboral y los resultados se quedan en la página. No los enviamos a nuestros servidores ni los incluimos en las estadísticas o en tu inscripción en la lista de espera. El botón de compartir envía un enlace a la herramienta sin tus cifras."
                     ]
                 },
                 {
-                    "heading": "Dónde se guardan y quién los trata",
+                    "heading": "Revisión del contrato de alquiler",
                     "body": [
-                        "La web está alojada en Vercel, y los datos de la lista de espera se guardan de forma privada en el almacenamiento de Vercel (Vercel Blob). Vercel actúa como encargado del tratamiento y solo trata los datos siguiendo nuestras instrucciones.",
-                        "Región de almacenamiento y transferencias internacionales: [pendiente de confirmar, con las garantías aplicadas, por ejemplo cláusulas contractuales tipo]."
+                        "Para probar la herramienta, usa un contrato ficticio o una copia de la que hayas eliminado de forma permanente todos los datos personales. Revisa cada página para retirar nombres, direcciones, firmas, números de identificación y datos bancarios. No envíes datos personales de otras personas.",
+                        "Al elegir un archivo, este se queda en tu dispositivo. Al solicitar la revisión, aceptas que enviemos el archivo y el idioma elegido a Anthropic a través de nuestro servidor. Su inteligencia artificial genera el informe que ves en el navegador. La base para tratar el archivo es tu consentimiento. No guardamos copias del archivo ni del informe en nuestra base de datos ni los vinculamos a tu correo.",
+                        "La política estándar de Anthropic para su API prevé que los datos enviados y las respuestas se eliminen en un plazo de 30 días. Este plazo puede variar por condiciones contractuales específicas, obligaciones legales o revisiones de seguridad. Antes de compartir el informe, comprueba si reproduce algún dato del archivo."
+                    ],
+                    "links": [
+                        "retention"
                     ]
                 },
                 {
-                    "heading": "Cuánto tiempo los conservamos",
+                    "heading": "Funcionamiento y seguridad de la web",
                     "body": [
-                        "[Conservamos tus datos hasta que nos pidas eliminarlos, o durante [plazo] tras el lanzamiento, lo que ocurra antes.]"
+                        "Vercel aloja la web y trata información técnica como tu dirección IP, la página solicitada y la hora de la solicitud. Nos basamos en nuestro interés legítimo en mantener el servicio disponible, diagnosticar errores y evitar abusos.",
+                        "Para limitar las revisiones por red, guardamos en Vercel Blob un recuento diario asociado a un identificador generado a partir de la dirección IP mediante una función hash. Solo cuenta el uso del día en curso. Al reiniciarse el límite, los registros anteriores permanecen en el almacenamiento privado hasta que se eliminan manualmente. Solo los utilizamos para gestionar los límites e investigar abusos."
                     ]
                 },
                 {
-                    "heading": "Revisión de contratos",
+                    "heading": "Cookies, preferencias y estadísticas",
                     "body": [
-                        "Si usas la revisión de contratos, el contrato que subes se envía a Anthropic, nuestro proveedor de IA, para leerlo y revisarlo. No lo guardamos y, según las condiciones de la API de Anthropic, no se usa para entrenar modelos de IA. El informe que ves no incluye datos personales y no guardamos ninguna copia. [Plazo de conservación de Anthropic y garantías de transferencia para este tratamiento: pendiente de confirmar.]",
-                        "Para evitar abusos, contamos cuántas revisiones hace cada visitante al día, usando un resumen cifrado (hash) de su dirección IP, nunca la dirección en sí. Los recuentos se eliminan tras [plazo]."
+                        "La web puede usar una cookie de sesión llamada NEXT_LOCALE para el idioma. El navegador también recuerda el tema que eliges y, si te apuntas desde la pantalla de revisión, guarda un indicador para no volver a mostrarte esa invitación. El indicador no contiene tu correo. Puedes borrar estas preferencias eliminando los datos del sitio en el navegador.",
+                        "Usamos Vercel Web Analytics para saber qué páginas se visitan y mejorar la web. El servicio elabora estadísticas agregadas a partir de las páginas visitadas, la web de procedencia, la ubicación aproximada y los datos del navegador y del dispositivo. Vercel elimina el identificador de sesión al cabo de 24 horas. Nuestro interés legítimo es mejorar las herramientas. No creamos perfiles publicitarios."
+                    ],
+                    "links": [
+                        "vercel"
+                    ]
+                },
+                {
+                    "heading": "Servicios externos y transferencias internacionales",
+                    "body": [
+                        "Si sigues un enlace a la comunidad, WhatsApp gestiona tu visita según su propia política de privacidad. Otros miembros del grupo podrían ver tu número de teléfono, tu perfil y tus mensajes. Evita compartir contratos o datos financieros en el grupo.",
+                        "Vercel y Anthropic pueden tratar datos fuera del Espacio Económico Europeo y del Reino Unido, incluso en Estados Unidos. Sus condiciones de tratamiento describen las garantías para las transferencias internacionales, incluidas las cláusulas contractuales tipo y las disposiciones británicas cuando correspondan. Puedes pedirnos más información o una copia de las garantías."
+                    ],
+                    "links": [
+                        "vercelDpa",
+                        "anthropicDpa"
                     ]
                 },
                 {
                     "heading": "Tus derechos",
                     "body": [
-                        "Puedes pedir acceder a tus datos, rectificarlos o suprimirlos, oponerte a su uso o retirar tu consentimiento en cualquier momento. Escríbenos a hello@euda.dev y te responderemos en el plazo de un mes."
-                    ]
-                },
-                {
-                    "heading": "Cookies y analítica",
-                    "body": [
-                        "[Esta web no usa cookies. Si se añade analítica sin cookies, descríbela aquí.]"
-                    ]
-                },
-                {
-                    "heading": "Reclamaciones",
-                    "body": [
-                        "Puedes presentar una reclamación ante la autoridad de protección de datos: en España la Agencia Española de Protección de Datos (aepd.es), en el Reino Unido la Information Commissioner's Office (ico.org.uk)."
+                        "Puedes pedir acceso a tus datos, rectificarlos, solicitar su supresión y oponerte al tratamiento basado en el interés legítimo. Cuando corresponda, también puedes solicitar la limitación del tratamiento o la portabilidad de tus datos. Puedes retirar tu consentimiento en cualquier momento. La retirada no afecta al tratamiento realizado con anterioridad.",
+                        "Escríbenos para ejercer tus derechos. Evita adjuntar documentos de identidad o contratos. Es posible que necesitemos confirmar tu identidad. Usamos tus mensajes para responderte y los conservamos durante el tiempo necesario para resolver la solicitud y cumplir nuestras obligaciones legales.",
+                        "También puedes presentar una reclamación ante tu autoridad de protección de datos. En España puedes dirigirte a la AEPD y en el Reino Unido, a la ICO."
+                    ],
+                    "links": [
+                        "contact",
+                        "aepd",
+                        "ico"
                     ]
                 }
             ]
         },
         "terms": {
             "title": "Condiciones de uso",
-            "updated": "Última actualización: [fecha]",
+            "intro": "Estamos preparando el lanzamiento de Euda, un servicio para inquilinos. Puedes probar las herramientas y apuntarte a la lista de espera gratis. Sigue pagando el alquiler por tu medio habitual.",
             "sections": [
                 {
-                    "heading": "Sobre estas condiciones",
+                    "heading": "Quién gestiona Euda",
                     "body": [
-                        "Estas condiciones regulan el uso de esta web, gestionada por [razón social]. Al usar la web, las aceptas."
+                        "Somos dos profesionales independientes que gestionamos esta web bajo el nombre de Euda. Estas condiciones regulan el uso de la web, sus herramientas y la lista de espera. Puedes escribirnos para hacer una consulta o comunicar una incidencia."
+                    ],
+                    "links": [
+                        "contact"
                     ]
                 },
                 {
-                    "heading": "La lista de espera",
+                    "heading": "Qué puedes hacer en esta versión",
                     "body": [
-                        "Apuntarte a la lista de espera es gratis y no crea ninguna cuenta ni obligación para ninguna de las partes. EUDA aún no está disponible, y las funciones, ejemplos y cantidades de esta web pueden cambiar antes del lanzamiento."
+                        "Esta versión de Euda no permite pagar el alquiler, vincular cuentas bancarias, custodiar dinero ni cambiar de proveedor de suministros. Tampoco abre cuentas financieras ni crea perfiles de inquilinos. Nunca nos envíes dinero, claves bancarias ni instrucciones de pago.",
+                        "La confirmación de pago, el saldo de la Hucha de Alquiler y los ahorros que ves en la web son ejemplos. No representan operaciones reales, importes que te debamos ni ahorros garantizados."
                     ]
                 },
                 {
-                    "heading": "Calculadoras de impuestos y ejemplos",
+                    "heading": "Lista de espera",
                     "body": [
-                        "Las calculadoras de impuestos y los ejemplos de la Hucha de Alquiler son estimaciones meramente informativas. No son asesoramiento fiscal, financiero ni legal. Consulta tu caso con la Agencia Tributaria, HMRC o un asesor cualificado."
+                        "Al apuntarte, nos autorizas a enviarte avisos del lanzamiento por correo. No tienes obligación de contratar ni pagar ningún servicio en el futuro. Las funciones, las fechas y las zonas de lanzamiento pueden cambiar. Puedes darte de baja en cualquier momento escribiéndonos."
+                    ],
+                    "links": [
+                        "privacy"
                     ]
                 },
                 {
-                    "heading": "Nuestro contenido",
+                    "heading": "Calculadora de impuestos",
                     "body": [
-                        "El nombre, el logotipo y el contenido de EUDA pertenecen a [razón social]. No los copies sin permiso."
+                        "La calculadora estima tus aportaciones anuales e ilustra cómo se distribuye el gasto público. Utiliza las hipótesis y fuentes que aparecen en la herramienta. El resultado puede variar según tus circunstancias y los tipos vigentes. La calculadora no presenta declaraciones ni determina lo que debes pagar.",
+                        "Contrasta las cifras con la administración tributaria correspondiente o con un asesor cualificado antes de tomar decisiones financieras."
                     ]
                 },
                 {
-                    "heading": "Responsabilidad",
+                    "heading": "Revisión de contratos",
                     "body": [
-                        "[Cláusula de limitación de responsabilidad, pendiente de nuestro asesor.]"
+                        "Utiliza únicamente un documento ficticio o totalmente anonimizado que tengas permiso para compartir. Al solicitar la revisión, enviamos el archivo a Anthropic para que lo analice mediante inteligencia artificial. Conservas tus derechos sobre el documento. Apuntarte a la lista de espera es opcional.",
+                        "La herramienta española se basa en una selección de fuentes sobre alquileres en España. La del Reino Unido solo cubre Inglaterra. El informe puede pasar por alto una cláusula, interpretar mal el documento o aplicar una norma equivocada. Es orientativo y no crea una relación entre abogado y cliente.",
+                        "Comprueba el contrato original y consulta con un profesional de tu zona antes de firmar, dejar de pagar el alquiler o actuar en caso de conflicto."
+                    ],
+                    "links": [
+                        "privacy"
                     ]
                 },
                 {
-                    "heading": "Ley aplicable",
+                    "heading": "Uso responsable y contenidos",
                     "body": [
-                        "[Estas condiciones se rigen por la legislación de [España / Inglaterra y Gales].]"
+                        "Puedes compartir enlaces, comentar el proyecto y guardar una copia de tus resultados. Los creadores de Euda y los demás titulares conservan sus derechos sobre la web, la marca y los contenidos.",
+                        "Respeta la privacidad de los demás. Evita eludir los límites de uso, interrumpir el servicio o intentar acceder a datos ajenos. Podemos limitar el acceso para proteger a los usuarios y mantener las herramientas disponibles."
                     ]
                 },
                 {
-                    "heading": "Cambios y contacto",
+                    "heading": "Disponibilidad y responsabilidad",
                     "body": [
-                        "Podemos actualizar estas condiciones; la fecha de arriba indica la versión más reciente. Preguntas: hello@euda.dev."
+                        "Podemos actualizar o suspender las herramientas. No podemos garantizar que todos los resultados estén completos ni que la web esté siempre disponible. Contrasta la información importante antes de tomar decisiones.",
+                        "La legislación aplicable determina nuestra responsabilidad por posibles daños. Estas condiciones respetan tus derechos irrenunciables como consumidor y no excluyen ninguna responsabilidad que la ley impida limitar. Puedes acudir a los tribunales competentes de acuerdo con la legislación aplicable."
+                    ]
+                },
+                {
+                    "heading": "Cambios y consultas",
+                    "body": [
+                        "Si modificamos estas condiciones, publicaremos aquí la nueva versión y actualizaremos la fecha que figura al principio. Escríbenos si detectas algún error o tienes dudas."
+                    ],
+                    "links": [
+                        "contact"
                     ]
                 }
             ]
@@ -204,15 +267,15 @@
     },
     "review": {
         "metaTitle": "Revisa tu contrato de alquiler — EUDA",
-        "metaDescription": "Sube tu contrato de alquiler y descubre qué es justo, qué va contra la ley y qué hacer. Gratis, revisado con la LAU.",
+        "metaDescription": "Prueba la revisión con IA de un contrato de alquiler según la legislación española. Usa un documento ficticio o totalmente anonimizado.",
         "eyebrow": "Herramienta gratuita · España",
         "title": "Revisa tu contrato de alquiler.",
-        "lead": "Sube tu contrato y descubre, en un minuto, qué es justo, qué va contra la ley y qué puedes hacer. Revisado con la Ley de Arrendamientos Urbanos (LAU).",
+        "lead": "Prueba con un contrato de ejemplo para ver qué cláusulas conviene revisar según la Ley de Arrendamientos Urbanos (LAU). Recibirás un informe generado por IA en aproximadamente un minuto.",
         "uploadLabel": "Tu contrato",
         "uploadHelp": "Un PDF, o hasta 6 fotos de las páginas · máx. 4 MB",
         "uploadPrompt": "Arrastra aquí tu contrato o búscalo",
         "remove": "Quitar",
-        "privacyNote": "No guardamos tu contrato. Se envía a nuestro proveedor de IA (Anthropic) para leerlo y después se elimina; nunca se usa para entrenar IA. El informe no incluye tus datos personales.",
+        "privacyNote": "Usa una copia ficticia o totalmente anonimizada. Elimina nombres, direcciones, firmas, números de identificación y datos bancarios. Al solicitar la revisión, aceptas enviar el archivo a Anthropic para su análisis con IA. Su plazo habitual de conservación es de hasta 30 días, con excepciones.",
         "privacyLink": "Política de privacidad",
         "submit": "Revisar mi contrato",
         "working": "Leyendo tu contrato…",
@@ -284,22 +347,23 @@
         "again": "Revisar otro contrato",
         "howTitle": "Cómo funciona",
         "how1Title": "Sube",
-        "how1Body": "Un PDF o fotos de tu contrato. Sin registrarte.",
+        "how1Body": "Elige un PDF de ejemplo o fotos sin datos personales. No hace falta registrarse.",
         "how2Title": "Lo revisamos",
-        "how2Body": "La IA lee cada cláusula y la compara con la LAU, el índice de actualización de rentas y sentencias clave del Tribunal Supremo.",
+        "how2Body": "La IA compara el texto con una selección de fuentes sobre la LAU, las subidas del alquiler y la jurisprudencia.",
         "how3Title": "Recibes un plan",
         "how3Body": "Qué es justo, qué va contra la ley, qué preguntar a tu casero y qué guardar.",
         "shareText": "Revisa gratis tu contrato de alquiler con EUDA 🇪🇸",
         "gate": {
-            "title": "¿A dónde te enviamos el informe?",
-            "body": "Estamos revisando tu contrato. Deja tu email para recibir el informe y unirte a EUDA, la plataforma que hace que tu alquiler cuente.",
+            "title": "¿Te apuntas a la lista de Euda?",
+            "body": "Verás el informe en esta página. Si quieres, puedes apuntarte para recibir un correo cuando lancemos Euda.",
             "emailLabel": "Email",
             "placeholder": "tu@email.com",
-            "submit": "Continuar a mi informe",
-            "skip": "Ahora no",
-            "note": "Sin spam. Puedes darte de baja cuando quieras.",
+            "submit": "Apúntate a la lista",
+            "skip": "Continuar sin apuntarme",
+            "note": "Recibirás el informe en cualquier caso. Puedes darte de baja cuando quieras.",
             "invalid": "Introduce un email válido.",
             "failed": "Algo ha fallado. Inténtalo de nuevo."
-        }
+        },
+        "ready": "Listo para subir"
     }
 }

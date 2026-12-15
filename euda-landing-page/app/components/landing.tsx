@@ -1,121 +1,116 @@
-"use client";
-
-import { useEffect } from "react";
-import { useTranslations } from "next-intl";
-import { Button, ButtonFace, Icon } from "whitelabel-ds";
+import { headers } from "next/headers";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ArrowDown, ArrowUpRight, Check, House, MessageCircle, PiggyBank, ShieldCheck, UserRoundCheck, Wallet } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { marketForHost, type Market } from "@/i18n/markets";
 import { Header } from "./header";
+import { Hero } from "./hero";
 import { HowItWorks } from "./how-it-works";
-import { SiteFooter } from "./site-footer";
-import { useSeen } from "./use-seen";
-import { WaitlistForm } from "./waitlist-form";
-import { useMarket } from "./market-context";
-import { reducedMotion, scrollToWaitlist } from "./landing-utils";
+import { WaitlistButton } from "./waitlist-form";
 
-/** Adds .is-in to every .eu-reveal once it scrolls into view, so it rises in (see globals.css). */
-function useScrollReveal() {
-    useEffect(() => {
-        const els = document.querySelectorAll(".eu-reveal");
-        if (reducedMotion() || !("IntersectionObserver" in window)) {
-            els.forEach((el) => el.classList.add("is-in"));
-            return;
-        }
-        const io = new IntersectionObserver(
-            (entries) =>
-                entries.forEach((e) => {
-                    if (e.isIntersecting) {
-                        e.target.classList.add("is-in");
-                        io.unobserve(e.target);
-                    }
-                }),
-            { rootMargin: "0px 0px -12% 0px" },
-        );
-        els.forEach((el) => io.observe(el));
-        return () => io.disconnect();
-    }, []);
-}
+async function RentPreview({ market }: { market: Market }) {
+    const t = await getTranslations("preview");
+    const locale = await getLocale();
+    const currency = new Intl.NumberFormat(locale === "es" ? "es-ES" : "en-GB", {
+        style: "currency", currency: market.currency, useGrouping: "always",
+    });
 
-export function Landing() {
-    const t = useTranslations();
-    const market = useMarket();
-    useScrollReveal();
-    // The closing call to action gets the design system's one-time shine sweep when it comes into view.
-    const [ctaRef, ctaSeen] = useSeen<HTMLDivElement>();
+    const curve = "M1 56C9 55 15 43 23 45S33 51 41 42 51 28 58 31 68 39 76 29 85 17 94 19 107 14 116 7";
 
     return (
-        <div className="eu-page">
+        <figure className="eu-preview">
+            <figcaption className="sr-only">{t("caption")}</figcaption>
+            <Card className="eu-glass eu-payment">
+                <span className="eu-house"><House aria-hidden="true" /></span>
+                <div>
+                    <p>{t("rent")}</p>
+                    <strong>{currency.format(1200)}</strong>
+                </div>
+                <span className="eu-check"><Check aria-hidden="true" /></span>
+            </Card>
+            <Card className="eu-glass eu-pot">
+                <p><PiggyBank aria-hidden="true" />{t("pot")}</p>
+                <strong>
+                    {currency.format(100)}
+                    <a href="#amounts-note" aria-label={t("noteLink")}>*</a>
+                </strong>
+                <span><ArrowUpRight aria-hidden="true" />{t("growth", { amount: currency.format(18) })}</span>
+                <svg className="eu-chart" viewBox="0 0 124 72" fill="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="area" x2="0" y2="1">
+                            <stop stopColor="currentColor" stopOpacity=".32" />
+                            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+                        </linearGradient>
+                    </defs>
+                    <path d={curve + "V72H1Z"} fill="url(#area)" />
+                    <path d={curve} pathLength="1" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                    <circle cx="116" cy="7" r="7" fill="currentColor" opacity=".17" />
+                    <circle cx="116" cy="7" r="4" fill="currentColor" />
+                </svg>
+            </Card>
+        </figure>
+    );
+}
+
+export async function Landing() {
+    const t = await getTranslations();
+    const market = marketForHost((await headers()).get("host"));
+
+    return (
+        <div className="eu-home">
             <Header />
-
-            <main>
-                {/* Hero */}
-                <section className="eu-wrap eu-hero">
-                    <h1 className="eu-hero__title eu-enter" style={{ "--i": 0 } as React.CSSProperties}>
-                        {t("cta.headline")} <em>{t("cta.headline2")}</em>
-                    </h1>
-                    <p className="eu-lead eu-hero__lead eu-enter" style={{ "--i": 1 } as React.CSSProperties}>
-                        {t("hero.subheadline")} <strong>{t("hero.subheadlineBold")}</strong>
-                    </p>
-
-                    <WaitlistForm id="waitlist" className="eu-enter" style={{ "--i": 2 } as React.CSSProperties} />
-
-                </section>
-
-                <HowItWorks />
-
-                {/* Social proof */}
-                <section className="eu-section eu-section--tight">
-                    <p className="eu-wrap eu-proof eu-reveal">
-                        <Icon name="house" size={20} />
-                        {t("socialProof.text")}
-                    </p>
-                </section>
-
-                {/* About */}
-                <section id="about" className="eu-section">
-                    <div className="eu-wrap eu-split eu-reveal">
-                        <div>
-                            <span className="eu-eyebrow">EUDA</span>
-                            <h2 className="eu-h2">{t("about.title")}</h2>
-                        </div>
-                        <div className="eu-prose">
-                            <p className="eu-body eu-body--large">{t("about.p1")}</p>
-                            <p className="eu-body">
-                                {t("about.p2pre")} <strong>{t("about.p2bold")}</strong> {t("about.p2post")}
-                            </p>
-                            <p className="eu-body">{t("about.p3")}</p>
-                            <p className="eu-body eu-body--strong">{t("about.p5")}</p>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Final call to action */}
-                <section className="eu-section">
+            <main id="main" tabIndex={-1}>
+                <Hero>
                     <div className="eu-wrap">
-                        <div className="eu-cta eu-reveal" ref={ctaRef}>
-                            <h2 className="eu-cta__title">
-                                {t("hero.headline")} <em>{t("hero.headline2")}</em>
-                            </h2>
-                            <div className="eu-cta__actions">
-                                <Button
-                                    size="lg"
-                                    className={ctaSeen ? "btn-v2--shine" : undefined}
-                                    iconEnd={<Icon name="arrow-right" size={16} />}
-                                    onClick={scrollToWaitlist}
-                                >
-                                    {t("cta.joinWaitlist")}
-                                </Button>
-                                <a className="eu-cta__link" href={market.communityUrl} target="_blank" rel="noopener noreferrer">
-                                    <ButtonFace variant="secondary" size="lg">
-                                        <Icon name="message-circle" size={16} />
-                                        {t("cta.joinCommunity")}
-                                    </ButtonFace>
+                        <div className="eu-intro">
+                            <p className="eu-availability">{t(`hero.launch.${market.id}`)}</p>
+                            <h1 id="headline">{t("hero.headline")} <span>{t("hero.headline2")}</span></h1>
+                            <p className="eu-summary">{t("hero.subheadline")}</p>
+                            <div className="eu-row" id="waitlist">
+                                <WaitlistButton />
+                                <a href="#how-it-works" className="eu-explore">
+                                    {t("nav.how")} <ArrowDown aria-hidden="true" />
                                 </a>
                             </div>
+                        </div>
+                        <RentPreview market={market} />
+                    </div>
+                </Hero>
+
+                <ul className="eu-wrap eu-assurances">
+                    {([["rent", Wallet], ["landlord", UserRoundCheck], ["bank", ShieldCheck]] as const).map(([key, Icon]) => (
+                        <li key={key}>
+                            <Icon aria-hidden="true" />
+                            <div>
+                                <strong>{t(`trust.${key}.title`)}</strong>
+                                <p>{t(`trust.${key}.body`)}</p>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+
+                <HowItWorks market={market} />
+
+                <section className="eu-about eu-wrap" id="about" tabIndex={-1} aria-labelledby="about-title">
+                    <div>
+                        <p className="eu-kicker">{t("nav.about")}</p>
+                        <h2 id="about-title">{t("about.title")}</h2>
+                    </div>
+                    <div>
+                        <p>{t("about.body")}</p>
+                        <p>{t("about.launch")}</p>
+                        <div className="eu-row">
+                            <WaitlistButton />
+                            <Button variant="link" asChild>
+                                <a href={market.communityUrl} target="_blank" rel="noopener noreferrer">
+                                    <MessageCircle aria-hidden="true" />{t("nav.community")}
+                                </a>
+                            </Button>
                         </div>
                     </div>
                 </section>
             </main>
-
-            <SiteFooter />
         </div>
     );
 }

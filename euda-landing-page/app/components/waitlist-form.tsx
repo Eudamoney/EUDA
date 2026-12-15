@@ -1,101 +1,104 @@
 "use client";
 
-import { useState, FormEvent, CSSProperties } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Callout, Icon, Input, OrbButton } from "whitelabel-ds";
+import { ArrowRight, ArrowUpRight, CircleCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
+import { localePath } from "@/i18n/markets";
 import { useMarket } from "./market-context";
 
-export function WaitlistForm({ id, className, style }: { id?: string; className?: string; style?: CSSProperties }) {
+export function WaitlistButton({ compact = false }: { compact?: boolean }) {
+    const t = useTranslations();
+    const [joined, setJoined] = useState(false);
+    const Icon = compact ? ArrowUpRight : ArrowRight;
+
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button className={compact ? "eu-button eu-button--nav" : "eu-button"}>
+                    {compact ? t("nav.joinWaitlist") : t("waitlist.button")}
+                    <Icon aria-hidden="true" />
+                </Button>
+            </DialogTrigger>
+            <DialogContent closeLabel={t("nav.close")} className="eu-dialog">
+                <DialogHeader>
+                    {joined && <CircleCheck className="mb-3 size-10 text-primary" aria-hidden="true" />}
+                    <DialogTitle>{joined ? t("waitlist.success") : t("waitlist.title")}</DialogTitle>
+                    <DialogDescription role={joined ? "status" : undefined}>
+                        {joined ? t("waitlist.successBody") : t("waitlist.description")}
+                    </DialogDescription>
+                </DialogHeader>
+                {joined ? (
+                    <DialogClose asChild><Button autoFocus>{t("nav.close")}</Button></DialogClose>
+                ) : (
+                    <WaitlistForm onJoined={() => setJoined(true)} />
+                )}
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function WaitlistForm({ onJoined }: { onJoined: () => void }) {
     const t = useTranslations("waitlist");
     const locale = useLocale();
     const market = useMarket();
-    const [email, setEmail] = useState("");
-    const [city, setCity] = useState("");
-    const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-    const [message, setMessage] = useState("");
+    const email = useRef<HTMLInputElement>(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<"invalidEmail" | "genericError" | null>(null);
 
-    async function handleSubmit(e: FormEvent) {
+    async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        if (!email.trim()) return;
-
-        setStatus("loading");
+        if (loading) return;
+        const form = new FormData(e.currentTarget);
+        setError(null);
+        setLoading(true);
         try {
             const res = await fetch("/api/waitlist", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                // Market and language let the London and Madrid sign-ups be compared.
-                body: JSON.stringify({ email, city, market: market.id, language: locale }),
+                body: JSON.stringify({
+                    email: form.get("email"), city: form.get("city"), market: market.id, language: locale,
+                }),
             });
-
-            // 201 = joined, 200 = already on the list, 400 = invalid email. The copy is ours, in the visitor's language.
             if (res.ok) {
-                setStatus("success");
-                setMessage(res.status === 201 ? t("successBody") : t("alreadyJoined"));
-                setEmail("");
-                setCity("");
+                onJoined();
             } else {
-                setStatus("error");
-                setMessage(res.status === 400 ? t("invalidEmail") : t("genericError"));
+                if (res.status === 400) email.current?.focus();
+                setError(res.status === 400 ? "invalidEmail" : "genericError");
             }
         } catch {
-            setStatus("error");
-            setMessage(t("genericError"));
+            setError("genericError");
+        } finally {
+            setLoading(false);
         }
-
-        setTimeout(() => {
-            setStatus("idle");
-            setMessage("");
-        }, 5000);
-    }
-
-    if (status === "success") {
-        return (
-            <div id={id} className={["eu-waitlist", className].filter(Boolean).join(" ")} style={style} role="status">
-                <Callout icon="circle-check" title={t("success")}>
-                    {message}
-                </Callout>
-            </div>
-        );
     }
 
     return (
-        <div id={id} className={["eu-waitlist", className].filter(Boolean).join(" ")} style={style}>
-            <form className="eu-waitlist__form" onSubmit={handleSubmit}>
-                <Input
-                    className="eu-waitlist__email"
-                    type="email"
-                    label={t("emailLabel")}
-                    placeholder={t("placeholder")}
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                />
-                <Input
-                    className="eu-waitlist__city"
-                    type="text"
-                    label={t("cityLabel")}
-                    placeholder={t("cityPlaceholder")}
-                    autoComplete="address-level2"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                />
-                {/* The design system's "super primary" call to action, used once per page: the orb grows and the
-                    arrow nudges on hover. */}
-                <OrbButton
-                    type="submit"
-                    size="lg"
-                    loading={status === "loading"}
-                    icon={<Icon name="arrow-right" size={16} />}
-                >
-                    {t("button")}
-                </OrbButton>
-            </form>
-            {status === "error" && (
-                <Callout tone="error" role="alert">
-                    {message}
-                </Callout>
-            )}
-        </div>
+        <form className="grid gap-5" onSubmit={handleSubmit}>
+            <div className="grid gap-2">
+                <Label htmlFor="signup-email">{t("emailLabel")}</Label>
+                <Input ref={email} name="email" id="signup-email" type="email" placeholder={t("placeholder")} autoComplete="email"
+                    required aria-invalid={error === "invalidEmail"} aria-describedby={error ? "signup-error" : undefined}
+                    onChange={() => setError(null)} />
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="signup-city">{t("cityLabel")}</Label>
+                <Input name="city" id="signup-city" type="text" autoComplete="address-level2" />
+            </div>
+            {error && <p className="text-destructive" id="signup-error" role="alert">{t(error)}</p>}
+            <Button type="submit" className="eu-button" disabled={loading}>
+                {loading ? <><Spinner aria-hidden="true" />{t("joining")}</> : <>{t("button")}<ArrowRight aria-hidden="true" /></>}
+            </Button>
+            <p className="text-center text-sm text-muted-foreground">
+                <a className="underline underline-offset-4" href={localePath(market, locale, "/privacy")}
+                    target="_blank" rel="noopener noreferrer">
+                    {t("privacy")} <ArrowUpRight className="inline size-4" aria-hidden="true" />
+                </a>
+            </p>
+        </form>
     );
 }

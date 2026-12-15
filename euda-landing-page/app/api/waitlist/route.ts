@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ message: "Welcome to the waitlist! We'll be in touch soon." }, { status: 201 });
     } catch (error) {
-        console.error("Waitlist error:", error);
+        console.error("Waitlist error:", error instanceof Error ? error.name : "unknown");
         return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
     }
 }

@@ -1,36 +1,22 @@
-"use client";
-
-import { useLocale, useTranslations } from "next-intl";
-import { AppFooter } from "whitelabel-ds";
-import { localePath } from "@/i18n/markets";
-import { useMarket } from "./market-context";
+import { useTranslations } from "next-intl";
+import { localePath, type Market } from "@/i18n/markets";
+import { ThemeToggle } from "./theme-toggle";
 import { Wordmark } from "./wordmark";
 
-/** Footer shared by the landing page and the legal pages. */
-export function SiteFooter() {
+export function SiteFooter({ market, locale }: { market: Market; locale: string }) {
     const t = useTranslations("footer");
-    const locale = useLocale();
-    const market = useMarket();
-
     return (
-        <AppFooter
-            className="eu-footer"
-            brand={<Wordmark title="EUDA" />}
-            linksLabel={t("legalLinks")}
-            links={
-                <>
-                    <a className="ds-app-footer-v2__link" href={localePath(market, locale, "/terms")}>
-                        {t("terms")}
-                    </a>
-                    <a className="ds-app-footer-v2__link" href={localePath(market, locale, "/privacy")}>
-                        {t("privacy")}
-                    </a>
-                    <a className="ds-app-footer-v2__link" href="mailto:hello@euda.dev">
-                        {t("contact")}
-                    </a>
-                </>
-            }
-            legal={t("copyright")}
-        />
+        <footer className="eu-footer">
+            <div className="eu-wrap">
+                <a href={localePath(market, locale)}><Wordmark /></a>
+                <small>{t("copyright")}</small>
+                <nav aria-label={t("legalLinks")}>
+                    <a href={localePath(market, locale, "/terms")}>{t("terms")}</a>
+                    <a href={localePath(market, locale, "/privacy")}>{t("privacy")}</a>
+                    <a href="mailto:hello@euda.dev">{t("contact")}</a>
+                </nav>
+                <ThemeToggle />
+            </div>
+        </footer>
     );
 }

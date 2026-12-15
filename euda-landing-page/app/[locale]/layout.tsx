@@ -6,12 +6,9 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { MARKETS, localePath, marketForHost, type Locale } from '@/i18n/markets';
-import { DEFAULT_THEME, PALETTE, THEME_BOOT_SCRIPT } from "../components/landing-utils";
 import { MarketProvider } from "../components/market-context";
-import "whitelabel-ds/styles.css";
-import "../theme-light.css";
-import "../theme-dark.css";
-import "../palette-navy-cream.css";
+import { SiteFooter } from "../components/site-footer";
+import "@fontsource-variable/dm-sans/wght.css";
 import "../globals.css";
 
 type Props = {
@@ -41,13 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
                 "en-GB": `https://${MARKETS.uk.domain}/`,
             },
         },
-        icons: {
-            icon: [
-                // ?v=2: a new address makes browsers drop a tab icon they saved before (the calculator had a blue one).
-                { url: "/favicon.svg?v=2", type: "image/svg+xml" },
-                { url: "/favicon.png?v=2", type: "image/png" },
-            ],
-        },
+        icons: { icon: { url: "/favicon.svg?v=3", type: "image/svg+xml" } },
     };
 }
 
@@ -60,33 +51,22 @@ export default async function LocaleLayout({ children, params }: Props) {
         notFound();
     }
 
-    const messages = await getMessages();
+    const { nav, waitlist } = await getMessages();
 
     return (
-        // data-ds-v2 opts the page into the design system's styles. The library sets it on the client,
-        // but setting it here too means the server-rendered HTML is styled before hydration.
-        // The boot script can change data-theme (a saved choice) and add data-motion before React loads,
-        // so <html> is allowed to differ from the server render.
-        // data-home is this market's home page in this language: links back to home sections use it.
-        <html
-            lang={locale}
-            data-ds-v2=""
-            data-theme={DEFAULT_THEME}
-            data-palette={PALETTE}
-            data-market={market.id}
-            data-home={localePath(market, locale)}
-            suppressHydrationWarning
-        >
+        <html lang={locale} data-theme="light" suppressHydrationWarning>
             <head>
                 <Script id="theme-boot" strategy="beforeInteractive">
-                    {THEME_BOOT_SCRIPT}
+                    {`try { if (localStorage.getItem("euda-theme") === "dark") document.documentElement.dataset.theme = "dark" } catch {}`}
                 </Script>
             </head>
             <body>
-                <NextIntlClientProvider messages={messages}>
-                    <MarketProvider market={market}>{children}</MarketProvider>
+                <NextIntlClientProvider messages={{ nav, waitlist }}>
+                    <MarketProvider market={market}>
+                        {children}
+                        <SiteFooter market={market} locale={locale} />
+                    </MarketProvider>
                 </NextIntlClientProvider>
-                {/* Vercel Web Analytics: cookieless page views for both sites (eudamoney.com and eudamoney.co.uk). */}
                 <Analytics />
             </body>
         </html>

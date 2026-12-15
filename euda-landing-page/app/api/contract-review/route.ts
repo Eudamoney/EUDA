@@ -9,8 +9,8 @@ import { ReportSchema } from "./schema";
 /**
  * POST /api/contract-review: a rental contract (one PDF, or up to 6 photos of its pages) in, a tenant-facing
  * report out (see schema.ts). The site's market decides the law: Spain (legal/es) on eudamoney.com, England
- * (legal/uk) on eudamoney.co.uk. Runs on Claude Haiku 5.5 with that law as a cached system prompt. The contract is never stored: it's read into memory, sent to the model, and
- * dropped. Needs ANTHROPIC_API_KEY (and BLOB_READ_WRITE_TOKEN for the daily limits).
+ * (legal/uk) on eudamoney.co.uk. Runs on Claude Haiku 5.5 with that law as a cached system prompt. The app reads the contract into memory and sends it to the API.
+ * Provider retention is separate from application storage. Needs ANTHROPIC_API_KEY (and BLOB_READ_WRITE_TOKEN for the daily limits).
  */
 export const runtime = "nodejs";
 // A review takes 30–90 seconds; Vercel (Fluid compute) allows up to 300.
@@ -137,13 +137,13 @@ export async function POST(request: NextRequest) {
         if (error instanceof Anthropic.RateLimitError) {
             return NextResponse.json({ error: "busy" }, { status: 503 });
         } else if (error instanceof Anthropic.BadRequestError) {
-            console.error("Contract review: request rejected", error.status, error.message);
+            console.error("Contract review: request rejected", error.status);
             return NextResponse.json({ error: "unreadable" }, { status: 422 });
         } else if (error instanceof Anthropic.APIError) {
-            console.error("Contract review: API error", error.status, error.message);
+            console.error("Contract review: API error", error.status);
             return NextResponse.json({ error: "failed" }, { status: 502 });
         }
-        console.error("Contract review: unexpected error", error);
+        console.error("Contract review: unexpected error", error instanceof Error ? error.name : "unknown");
         return NextResponse.json({ error: "failed" }, { status: 500 });
     }
 }

@@ -1,17 +1,20 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig, searchForWorkspaceRoot } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
-// https://vite.dev/config/
+const site = fileURLToPath(new URL('../../euda-landing-page', import.meta.url))
+
 export default defineConfig({
-  // One app serves every country: /tax-calculator/spain and /tax-calculator/uk (see src/lib/countries.ts).
   base: '/tax-calculator/',
-  plugins: [react()],
-  // The design system lives outside this app's folder: make sure it uses this app's single copy of React.
-  resolve: { dedupe: ['react', 'react-dom'] },
+  plugins: [react(), tailwindcss()],
+  // Import the same shadcn components and use the React-only translation provider.
+  // Resolve their packages here even when only the calculator is installed.
+  resolve: {
+    alias: { '@': site, 'next-intl': 'use-intl' },
+    dedupe: ['react', 'react-dom', 'radix-ui', 'use-intl', 'lucide-react', 'cn', 'class-variance-authority'],
+  },
   server: {
-    fs: {
-      // The calculator shares the landing page's design system copy and theme files (../../euda-landing-page).
-      allow: [searchForWorkspaceRoot(process.cwd()), '../../euda-landing-page'],
-    },
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), site] },
   },
 })

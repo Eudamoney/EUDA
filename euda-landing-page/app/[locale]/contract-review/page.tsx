@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations } from "next-intl/server";
 import { marketForHost } from "@/i18n/markets";
 import { ContractReview } from "../../components/contract-review";
 
@@ -20,5 +21,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function Page() {
     if (!(await hasReview())) notFound();
-    return <ContractReview />;
+    const { review, nav, waitlist } = await getMessages();
+    return (
+        <NextIntlClientProvider messages={{ review, nav, waitlist }}>
+            <ContractReview />
+        </NextIntlClientProvider>
+    );
 }

@@ -1,162 +1,129 @@
-import { useState, useMemo, useEffect, useRef } from 'react';
-import type { CSSProperties, FormEvent, ReactNode } from 'react';
-import { loadLocale } from 'wuchale/load-utils';
-import {
-  Accordion,
-  AnimatedNumber,
-  AppFooter,
-  AppHeader,
-  Button,
-  Card,
-  Dialog,
-  DonutChart,
-  Icon,
-  Input,
-  MenuDropdown,
-  MenuItem,
-  SegmentedControl,
-  Toast,
-} from 'whitelabel-ds';
+import { useState, useMemo, useEffect, useRef, useId } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { IntlProvider, useLocale } from 'use-intl';
+import { ArrowLeft, ChevronDown, ChevronRight } from 'lucide-react';
+import { Header } from '@/app/components/header';
+import { SiteFooter } from '@/app/components/site-footer';
+import { MarketProvider } from '@/app/components/market-context';
+import { WaitlistButton } from '@/app/components/waitlist-form';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { MARKETS, type Locale } from '@/i18n/markets';
+import en from '@/messages/en.json';
+import es from '@/messages/es.json';
 import type { SpendingCategory, TaxBreakdown, IRPFBracketResult } from './lib/taxCalculations';
 import { COUNTRIES, countryFromPath } from './lib/countries';
 import { EMPLOYEE_NI, EMPLOYER_NI, SELF_EMPLOYED_NI, UK_TAX_YEAR } from './lib/ukTax';
-import { Wordmark } from './components/Wordmark';
-
-// @ts-ignore - Wuchale generated loader has no type declarations
-import { getRuntime } from './locales/main.loader.js';
 import spendingTranslationsEs from './lib/translations-es.json';
 
-/** @ts-ignore */
-const _w_runtime_ = getRuntime();
+const country = COUNTRIES[countryFromPath(window.location.pathname)];
+const market = MARKETS[country.id === 'uk' ? 'uk' : 'es'];
 
-/** Module-level locale tracker */
-let _currentLocale = 'en';
+export default function App() {
+  const [locale, setLocale] = useState<Locale>(() =>
+    country.languages.includes('es') && new URLSearchParams(location.search).get('lang') === 'es' ? 'es' : 'en'
+  );
+  const { nav, waitlist, footer } = locale === 'es' ? es : en;
 
-/**
- * Translation helper: English text in, Spanish out when the page is in Spanish (translations-es.json holds
- * every string, UI and spending data alike). The UK calculator is English only.
- * @ts-ignore */
-let _ = (s: string): string => {
-  if (_currentLocale === 'es') {
-    const translated = (spendingTranslationsEs as Record<string, string>)[s];
-    if (translated) return translated;
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = locale === 'es' ? 'Euda | Calculadora de impuestos — España' : country.pageTitle;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', country.pageDescription);
+  }, [locale]);
+
+  function switchLocale(next: Locale) {
+    history.replaceState(null, '', market.taxCalculatorPath + (next === 'es' ? '?lang=es' : ''));
+    setLocale(next);
   }
-  return s;
-};
 
-/** Whole-unit money in the country's currency, e.g. "€1,234" or "£1,234". */
-function formatMoney(symbol: string, value: number) {
-  const rounded = Math.round(value);
-  return `${rounded < 0 ? '−' : ''}${symbol}${Math.abs(rounded).toLocaleString()}`;
+  return (
+    <IntlProvider locale={locale} messages={{ nav, waitlist, footer }}>
+      <MarketProvider market={market}>
+        <Calculator switchLocale={switchLocale} />
+        <SiteFooter market={market} locale={locale} />
+      </MarketProvider>
+    </IntlProvider>
+  );
 }
+
+function useTranslate() {
+  const locale = useLocale();
+  return (key: string) => locale === 'es' ? (spendingTranslationsEs as Record<string, string>)[key] || key : key;
+}
+
+function SegmentedControl({ label, options, value, onChange }: {
+  label: string;
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const name = useId();
+  return (
+    <fieldset className="tc-segment">
+      <legend className="sr-only">{label}</legend>
+      {options.map((option) => (
+        <label key={option.value}>
+          <input type="radio" name={name} className="sr-only" checked={option.value === value}
+            value={option.value} onChange={() => onChange(option.value)} />
+          {option.label}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+const currency = (locale: string) => new Intl.NumberFormat(locale === 'es' ? 'es-ES' : 'en-GB', {
+  style: 'currency', currency: market.currency, maximumFractionDigits: 0, useGrouping: 'always',
+});
 
 const order = (i: number) => ({ '--i': i }) as CSSProperties;
 
-export default function App() {
-  const country = COUNTRIES[countryFromPath(window.location.pathname)];
-  const money = (value: number) => formatMoney(country.currencySymbol, value);
-  const [currentLocale, setCurrentLocale] = useState('en');
-  // A page of the landing site: Spain's English pages live under /en, its Spanish ones and the UK site at /.
-  const onEnglishSpain = country.id === 'spain' && currentLocale === 'en';
-  const sitePath = (path: string) => (onEnglishSpain ? `/en${path}` : path);
-  const home = onEnglishSpain ? '/en' : '/';
+function Calculator({ switchLocale }: { switchLocale: (locale: Locale) => void }) {
+  const _ = useTranslate();
+  const locale = useLocale();
+  const formatter = useMemo(() => currency(locale), [locale]);
+  const chart = useRef<HTMLDivElement>(null);
   const [amount, setAmount] = useState<string>('');
   const [type, setType] = useState<string>(country.workers[0].id);
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('yearly');
   const [viewMode, setViewMode] = useState<'bar' | 'pie'>('bar');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
-  const [hasShownModal, setHasShownModal] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<number | undefined>(undefined);
+  const invalid = amount !== '' && (!Number.isFinite(Number(amount)) || Number(amount) < 0);
+  // Empty fields must not present estimates for someone with zero earnings.
+  const hasAmount = amount !== '' && !invalid;
+  const money = (value: number) => hasAmount ? formatter.format(value) : '—';
+  const emptyHint = _('Enter your earnings to see your annual estimates.');
+  const breakdown = useMemo(() => country.calculate(invalid ? 0 : Number(amount), type, period), [amount, type, period, invalid]);
 
-  const showToast = (message: string) => {
-    setToast(message);
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 4000);
-  };
+  function showCategory(name: string | null, index?: number) {
+    setSelectedCategory(name);
+    requestAnimationFrame(() => {
+      const selector = name ? '.tc-back' : `.tc-bars li:nth-child(${(index ?? 0) + 1}) button`;
+      chart.current?.querySelector<HTMLButtonElement>(selector)?.focus();
+    });
+  }
 
-  const breakdown = useMemo(() => {
-    const val = parseFloat(amount) || 0;
-    return country.calculate(val, type, period);
-  }, [country, amount, type, period]);
-
-  const switchLocale = async (newLocale: 'en' | 'es') => {
-    await loadLocale(newLocale);
-    document.documentElement.lang = newLocale;
-    _currentLocale = newLocale;
-    setCurrentLocale(newLocale);
-  };
-
-  // The landing page links here with ?lang=es from its Spanish pages, so the calculator opens in Spanish too.
-  useEffect(() => {
-    const lang = new URLSearchParams(window.location.search).get('lang');
-    if (lang === 'es' && country.languages.includes('es')) switchLocale('es');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [country]);
-
-  useEffect(() => {
-    document.title = country.pageTitle;
-    document.querySelector('meta[name="description"]')?.setAttribute('content', country.pageDescription);
-  }, [country]);
-
+  const overview = useMemo(() => breakdown.spending
+    .map((s) => ({
+      name: s.name,
+      value: s.amount,
+      percentage: s.percentage * 100,
+      hasSubcategories: s.subcategories.length > 0,
+    }))
+    .sort((a, b) => b.percentage - a.percentage), [breakdown]);
   const activeData = useMemo(() => {
-    if (!selectedCategory) {
-      // Biggest first, so the darkest (top) bar is the biggest share.
-      return breakdown.spending
-        .map((s) => ({
-          name: s.name,
-          value: s.amount,
-          percentage: s.percentage * 100,
-          hasSubcategories: s.subcategories.length > 0,
-        }))
-        .sort((a, b) => b.percentage - a.percentage);
-    }
+    if (!selectedCategory) return overview;
     const cat = breakdown.spending.find((s) => s.name === selectedCategory);
     return (cat?.subcategories || [])
       .map((sub) => ({ name: sub.name, value: sub.amount, percentage: sub.percentage * 100, hasSubcategories: false }))
       .sort((a, b) => b.value - a.value);
-  }, [breakdown, selectedCategory]);
+  }, [breakdown, overview, selectedCategory]);
 
   // Bars are drawn against the biggest share, so the top category fills the track.
   const maxShare = Math.max(...activeData.map((d) => d.percentage), 0.0001);
-
-  /** Shares the calculator itself (not the visitor's figures): its page, in the language they're reading. */
-  const handleShare = async () => {
-    const text = _(country.shareText);
-    const url = `${window.location.origin}${window.location.pathname}${currentLocale === 'es' ? '?lang=es' : ''}`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: _('Where do your taxes really go?'), text, url });
-      } catch {
-        // The visitor closed the share sheet.
-      }
-    } else {
-      await navigator.clipboard.writeText(`${text} ${url}`);
-      showToast(_('Link copied'));
-    }
-  };
-
-  /** Joins the EUDA waitlist; the landing page's API stores the market and language with it. */
-  const joinWaitlist = async (email: string, city: string) => {
-    try {
-      const res = await fetch('/api/waitlist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, city, market: country.id === 'uk' ? 'uk' : 'es', language: currentLocale }),
-      });
-      if (res.ok) {
-        showToast(_('Welcome to the waitlist! We will be in touch soon.'));
-        return true;
-      }
-      const data = await res.json().catch(() => ({}));
-      showToast(data.error || _('Something went wrong. Please try again.'));
-    } catch (error) {
-      console.error('Waitlist error:', error);
-      showToast(_('Something went wrong. Please try again.'));
-    }
-    return false;
-  };
 
   const worker = country.workers.find((w) => w.id === type);
 
@@ -164,79 +131,9 @@ export default function App() {
 
   return (
     <div className="tc-page">
-      {/* The same header as the landing page (euda-landing-page/app/components/header.tsx), plus Share tool. */}
-      <AppHeader
-        className="tc-header"
-        logo={<Wordmark />}
-        brandHref={home}
-        brandLabel="EUDA"
-        mobile="menu"
-        end={
-          <nav className="tc-nav" aria-label={_('About')}>
-            <span className="tc-nav__tools-menu">
-                <MenuDropdown
-                  trigger={
-                    <Button variant="ghost" size="sm" iconEnd={<Icon name="chevron-down" size={14} />}>
-                      {_('Tools')}
-                    </Button>
-                  }
-                >
-                  <MenuItem
-                    label={_('Where do your taxes go?')}
-                    icon={<Icon name="landmark" size={16} />}
-                    trailing={country.flag}
-                    onClick={() => (window.location.href = `/tax-calculator/${country.id}${currentLocale === 'es' ? '?lang=es' : ''}`)}
-                  />
-                  <MenuItem
-                    label={_('Check your rental contract')}
-                    icon={<Icon name="file-check" size={16} />}
-                    trailing={country.flag}
-                    onClick={() => (window.location.href = sitePath('/contract-review'))}
-                  />
-                </MenuDropdown>
-            </span>
-            {/* On a phone the nav sits in the header's "More options" sheet, where the dropdown opens off screen:
-                there the tools show as plain links instead (index.css swaps the two). */}
-            <div className="tc-nav__tools-flat" role="group" aria-label={_('Tools')}>
-              <span className="tc-nav__group">{_('Tools')}</span>
-              <a className="tc-nav__link" href={`/tax-calculator/${country.id}${currentLocale === 'es' ? '?lang=es' : ''}`}>
-                <Icon name="landmark" size={16} />
-                {_('Where do your taxes go?')} {country.flag}
-              </a>
-              <a className="tc-nav__link" href={sitePath('/contract-review')}>
-                <Icon name="file-check" size={16} />
-                {_('Check your rental contract')} {country.flag}
-              </a>
-            </div>
-            <a className="tc-nav__link" href={country.communityUrl} target="_blank" rel="noopener noreferrer">
-              {_('Community')}
-            </a>
-            <a className="tc-nav__link" href={`${home}#about`}>
-              {_('About')}
-            </a>
-            {country.languages.length > 1 && (
-              <button
-                type="button"
-                className="tc-nav__link tc-link-reset"
-                style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }}
-                onClick={() => switchLocale(currentLocale === 'en' ? 'es' : 'en')}
-                title={currentLocale === 'en' ? 'Cambiar a español' : 'Switch to English'}
-              >
-                <Icon name="globe" size={16} />
-                {currentLocale === 'en' ? 'ES' : 'EN'}
-              </button>
-            )}
-            <Button variant="ghost" size="sm" iconStart={<Icon name="share-2" size={14} />} onClick={handleShare}>
-              {_('Share tool')}
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => setIsEmailModalOpen(true)}>
-              {_('Join Waitlist')}
-            </Button>
-          </nav>
-        }
-      />
-
-      <main className="tc-wrap">
+      <Header path={market.taxCalculatorPath} onLocaleChange={switchLocale}
+        share={{ title: _('Where do your taxes really go?'), text: _(country.shareText) }} />
+      <main id="main" className="tc-wrap" tabIndex={-1}>
         {/* Hero */}
         <section className="tc-hero">
           <span className="tc-eyebrow tc-enter" style={order(0)}>
@@ -257,12 +154,12 @@ export default function App() {
               <h2 className="tc-h3">{_('Calculate your impact')}</h2>
               {/* Who you are, and whether the amount is per month or per year, on one row; the amount below. */}
               <div className="tc-controls">
-                <SegmentedControl
+                <SegmentedControl label={_('Employment type')}
                   options={country.workers.map((w) => ({ value: w.id, label: _(w.label) }))}
                   value={type}
                   onChange={setType}
                 />
-                <SegmentedControl
+                <SegmentedControl label={_('Pay period')}
                   options={[
                     { value: 'monthly', label: _('/ mo') },
                     { value: 'yearly', label: _('/ yr') },
@@ -271,31 +168,25 @@ export default function App() {
                   onChange={(v) => setPeriod(v as 'monthly' | 'yearly')}
                 />
               </div>
-              <Input
-                // Spain: "Your earnings" (translated); UK: "Salary before tax" or "Profit after expenses".
-                label={country.id === 'uk' ? (worker?.amountHint ?? '').replace('...', '') : _('Your earnings')}
-                type="number"
-                inputMode="decimal"
-                min={0}
-                size="lg"
-                prefix={country.currencySymbol}
-                placeholder={period === 'monthly' ? '2,500' : '30,000'}
-                value={amount}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setAmount(val);
-                  if (parseFloat(val) > 0 && !hasShownModal) {
-                    setIsEmailModalOpen(true);
-                    setHasShownModal(true);
-                  }
-                }}
-              />
+              <div className="grid gap-2">
+                <Label htmlFor="earnings">
+                  {country.id === 'uk' ? worker?.amountHint.replace('...', '') : _('Your earnings')}
+                </Label>
+                <div className="tc-amount">
+                  <span aria-hidden="true">{country.currencySymbol}</span>
+                  <Input id="earnings" type="number" inputMode="decimal" min={0} step="any"
+                    placeholder={period === 'monthly' ? '2500' : '30000'}
+                    value={amount} onChange={(e) => setAmount(e.target.value)}
+                    aria-invalid={invalid} aria-describedby={invalid ? 'earnings-error' : undefined} />
+                </div>
+                {invalid && <p className="text-destructive" id="earnings-error" role="alert">{_('Enter an amount of zero or more.')}</p>}
+              </div>
             </Card>
 
             <Card className="tc-summary tc-enter" style={order(4)} aria-live="polite">
               <div className="tc-summary__total">
-                <span className="tc-eyebrow">{_('Total Contribution')}</span>
-                <AnimatedNumber className="tc-summary__figure" value={breakdown.totalTax} format={money} />
+                <span className="tc-eyebrow">{_('Annual contribution')}</span>
+                <strong className="tc-summary__figure">{money(breakdown.totalTax)}</strong>
               </div>
               <dl className="tc-rows">
                 <div className="tc-row">
@@ -307,33 +198,39 @@ export default function App() {
                   <dd>{money(breakdown.social)}</dd>
                 </div>
                 <div className="tc-row tc-row--total">
-                  <dt>{_('Net Take Home')}</dt>
+                  <dt>{_('Annual take-home pay')}</dt>
                   <dd>{money(breakdown.net)}</dd>
                 </div>
               </dl>
             </Card>
 
-            <Accordion summary={_('How Your Contribution is Calculated')} className="tc-enter" style={order(5)}>
-              {country.id === 'uk' ? (
-                <UkExplainer breakdown={breakdown} worker={type} money={money} />
-              ) : (
-                <SpainExplainer breakdown={breakdown} worker={type} />
-              )}
+            <Accordion type="single" collapsible className="tc-enter" style={order(5)}>
+              <AccordionItem value="calculation">
+                <AccordionTrigger>{_('How Your Contribution is Calculated')}</AccordionTrigger>
+                <AccordionContent>
+                  {!hasAmount ? (
+                    <p className="tc-muted">{emptyHint}</p>
+                  ) : country.id === 'uk' ? (
+                    <UkExplainer breakdown={breakdown} worker={type} money={money} />
+                  ) : (
+                    <SpainExplainer breakdown={breakdown} worker={type} />
+                  )}
+                </AccordionContent>
+              </AccordionItem>
             </Accordion>
           </div>
 
           {/* Right: where it goes */}
-          <Card className="tc-chart tc-enter" style={order(4)}>
+          <Card ref={chart} className="tc-chart tc-enter" style={order(4)}>
             <div className="tc-chart__head">
               <div className="tc-chart__titles">
                 {selected && (
                   <Button
                     variant="ghost"
-                    size="sm"
-                    iconStart={<Icon name="arrow-left" size={14} />}
-                    onClick={() => setSelectedCategory(null)}
-                    style={{ alignSelf: 'flex-start' }}
+                    className="tc-back"
+                    onClick={() => showCategory(null, overview.findIndex((d) => d.name === selected.name))}
                   >
+                    <ArrowLeft aria-hidden="true" />
                     {_('Back to Overview')}
                   </Button>
                 )}
@@ -341,10 +238,12 @@ export default function App() {
                 <p className="tc-muted">
                   {selected
                     ? _('Specific breakdown of how your contributions are spent within {0}.').replace('{0}', _(selected.name))
-                    : _(country.spendingIntro).replace('{0}', breakdown.totalTax.toLocaleString(undefined, { maximumFractionDigits: 0 }))}
+                    : hasAmount
+                      ? _(country.spendingIntro).replace(country.currencySymbol + '{0}', money(breakdown.totalTax))
+                      : emptyHint}
                 </p>
               </div>
-              <SegmentedControl
+              <SegmentedControl label={_('Chart type')}
                 options={[
                   { value: 'bar', label: _('Bar Chart') },
                   { value: 'pie', label: _('Pie Chart') },
@@ -354,14 +253,18 @@ export default function App() {
               />
             </div>
 
-            {viewMode === 'bar' ? (
-              <ul className="tc-bars" role="list" key={selectedCategory ?? 'all'}>
+            {viewMode === 'pie' && (
+              <SpendingRing shares={activeData.map((item) => item.percentage)}
+                total={money(selected ? selected.amount : breakdown.totalTax)} label={_('Total')} />
+            )}
+            <ul className="tc-bars" role="list" data-view={viewMode} key={selectedCategory ?? 'all'}>
                 {activeData.map((item, i) => {
                   const content = (
                     <>
                       <span className="tc-bar__name">
+                        {viewMode === 'pie' && <span className="tc-dot" style={{ background: sliceColor(i) }} />}
                         {_(item.name)}
-                        {item.hasSubcategories && <Icon name="chevron-right" size={14} />}
+                        {item.hasSubcategories && <ChevronRight size={16} aria-hidden="true" />}
                       </span>
                       <span className="tc-bar__figure">
                         {money(item.value)}
@@ -378,7 +281,7 @@ export default function App() {
                         <button
                           type="button"
                           className={'tc-bar' + (i === 0 ? ' tc-bar--top' : '')}
-                          onClick={() => setSelectedCategory(item.name)}
+                          onClick={() => showCategory(item.name)}
                           aria-label={`${_(item.name)}: ${money(item.value)}, ${item.percentage.toFixed(1)}%. ${_('Click to drill down')}`}
                         >
                           {content}
@@ -389,27 +292,7 @@ export default function App() {
                     </li>
                   );
                 })}
-              </ul>
-            ) : (
-              <DonutChart
-                key={selectedCategory ?? 'all'}
-                interactive
-                legend
-                size="md"
-                dataTable
-                look="ramp"
-                showValues
-                formatValue={money}
-                centerValue={money(selected ? selected.amount : breakdown.totalTax)}
-                centerLabel={_('Total')}
-                otherLabel={_('Other')}
-                graphLabel={_('Pie Chart')}
-                tableLabel={_('Table')}
-                rowLabel={_('Category / Subcategory')}
-                description={_(selected ? selected.name : 'Your Tax at work')}
-                data={activeData.map((d) => ({ label: _(d.name), value: Math.round(d.value * 100) / 100 }))}
-              />
-            )}
+            </ul>
           </Card>
         </div>
 
@@ -444,105 +327,42 @@ export default function App() {
             <p className="tc-muted" style={{ maxWidth: '56ch' }}>
               {_('EUDA helps renters turn everyday spending, bill switching, and smart timing into automatic rent reductions. Be the first to know when we launch.')}
             </p>
-            <WaitlistForm className="tc-cta__form" submitLabel={_('Interested')} onJoin={joinWaitlist} />
+            <WaitlistButton />
           </div>
         </section>
-      </main>
-
-      <AppFooter
-        className="tc-footer"
-        brand={<Wordmark title="EUDA" />}
-        linksLabel={_('Sources')}
-        links={
-          <>
+        <section className="tc-sources">
+          <h2 className="tc-h3">{_('Sources')}</h2>
+          <p className="tc-muted">{_(country.dataNote)}</p>
+          <ul role="list">
             {country.sources.map((src) => (
-              <a key={src.url} className="ds-app-footer-v2__link" href={src.url} target="_blank" rel="noopener noreferrer">
-                {_(src.label)}
-              </a>
+              <li key={src.url}>
+                <a href={src.url} target="_blank" rel="noopener noreferrer">{_(src.label)}</a>
+              </li>
             ))}
-          </>
-        }
-        legal={_(country.dataNote)}
-      />
-
-      <Dialog
-        open={isEmailModalOpen}
-        size="sm"
-        title={_('Save your result & join EUDA')}
-        description={_("We'll send you this breakdown and an exclusive invite to start saving on rent with EUDA.")}
-        onClose={() => setIsEmailModalOpen(false)}
-      >
-        <WaitlistForm
-          className="tc-dialog-form"
-          submitLabel={_('Get My Breakdown')}
-          onJoin={async (email, city) => {
-            const ok = await joinWaitlist(email, city);
-            if (ok) setIsEmailModalOpen(false);
-            return ok;
-          }}
-          full
-        />
-        <p className="tc-small" style={{ marginTop: 'var(--dimension-3)', textAlign: 'center' }}>{_('No spam. Just rent savings.')}</p>
-      </Dialog>
-
-      <Toast show={toast !== null}>
-        {toast}
-      </Toast>
+          </ul>
+        </section>
+      </main>
     </div>
   );
 }
 
-/** Email and city, then join. Used in the closing section and in the dialog. */
-function WaitlistForm({
-  className,
-  submitLabel,
-  onJoin,
-  full,
-}: {
-  className: string;
-  submitLabel: string;
-  onJoin: (email: string, city: string) => Promise<boolean>;
-  full?: boolean;
-}) {
-  const [email, setEmail] = useState('');
-  const [city, setCity] = useState('');
-  const [busy, setBusy] = useState(false);
+const palette = ['#104feb', '#31b7b0', '#38428a', '#8ca9ff', '#178679', '#805ecb', '#156dba', '#8ce3c8', '#6581c5', '#b4a1f2', '#4576ea'];
+const sliceColor = (index: number) => palette[index % palette.length];
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    const ok = await onJoin(email, city);
-    setBusy(false);
-    if (ok) {
-      setEmail('');
-      setCity('');
-    }
-  };
-
+// The adjacent list exposes every value and the same drill-down links in either view.
+function SpendingRing({ shares, total, label }: { shares: number[]; total: string; label: string }) {
+  const sum = shares.reduce((a, b) => a + b, 0);
+  let start = 0;
+  const stops = shares.map((share, i) => {
+    const end = start + share;
+    const stop = `${sliceColor(i)} ${100 * start / sum}% ${100 * end / sum}%`;
+    start = end;
+    return stop;
+  });
   return (
-    <form className={className} onSubmit={submit}>
-      <Input
-        type="email"
-        label={_('Email')}
-        placeholder={_('Enter your email')}
-        autoComplete="email"
-        required
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <Input
-        type="text"
-        label={_('City')}
-        placeholder={_('Enter your city')}
-        autoComplete="address-level2"
-        required
-        value={city}
-        onChange={(e) => setCity(e.target.value)}
-      />
-      <Button type="submit" size="lg" loading={busy} full={full} iconEnd={<Icon name="arrow-right" size={16} />}>
-        {submitLabel}
-      </Button>
-    </form>
+    <div className="tc-ring" aria-hidden="true" style={{ background: sum ? `conic-gradient(${stops.join(',')})` : 'var(--border)' }}>
+      <div>{label}<strong>{total}</strong></div>
+    </div>
   );
 }
 
@@ -564,6 +384,7 @@ function BandTable({ rows, money, firstHeader, totalLabel, total }: {
   totalLabel: string;
   total: number;
 }) {
+  const _ = useTranslate();
   return (
     <div className="tc-calc">
       <div className="tc-bands">
@@ -585,11 +406,13 @@ function BandTable({ rows, money, firstHeader, totalLabel, total }: {
 
 /** Spain: autónomo (expense deduction, Social Security tramo, IRPF) or employee (Social Security, IRPF). */
 function SpainExplainer({ breakdown, worker }: { breakdown: TaxBreakdown; worker: string }) {
+  const _ = useTranslate();
+  const locale = useLocale();
   const d = breakdown.details;
   if (!d) return null;
-  const eur = (v: number) => formatMoney('€', v);
-  const yr = _currentLocale === 'es' ? 'año' : 'yr';
-  const mo = _currentLocale === 'es' ? 'mes' : 'mo';
+  const eur = currency(locale).format;
+  const yr = locale === 'es' ? 'año' : 'yr';
+  const mo = locale === 'es' ? 'mes' : 'mo';
 
   if (worker === 'autonomo') {
     const t = d.ssTramo;
@@ -617,7 +440,7 @@ function SpainExplainer({ breakdown, worker }: { breakdown: TaxBreakdown; worker
               <CalcRow label={_('= Annual SS')} value={`${eur(breakdown.social)}/${yr}`} total />
             </div>
             <p className="tc-small">
-              {_currentLocale === 'es'
+              {locale === 'es'
                 ? `La mayoría de los autónomos pagan la base mínima de su tramo. Puedes elegir una base más alta (hasta ${eur(t.maxBase)}/mes) para mejores prestaciones de jubilación.`
                 : `Most autónomos pay the minimum base for their tramo. You can choose a higher base (up to ${eur(t.maxBase)}/mo) for better pension benefits.`}
             </p>
@@ -690,6 +513,7 @@ function UkExplainer({ breakdown, worker, money }: { breakdown: TaxBreakdown; wo
 }
 
 function CategoryRow({ category, money }: { category: SpendingCategory; money: (v: number) => string }) {
+  const _ = useTranslate();
   const [isOpen, setIsOpen] = useState(false);
   const hasSubs = category.subcategories.length > 0;
 
@@ -705,7 +529,7 @@ function CategoryRow({ category, money }: { category: SpendingCategory; money: (
             aria-expanded={hasSubs ? isOpen : undefined}
           >
             {_(category.name)}
-            {hasSubs && <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={16} />}
+            {hasSubs && <ChevronDown size={16} aria-hidden="true" />}
           </button>
           {category.description && <p className="tc-table__desc">{_(category.description)}</p>}
         </td>

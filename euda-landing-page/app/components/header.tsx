@@ -1,142 +1,178 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { AppHeader, Button, Icon, MenuDropdown, MenuItem } from "whitelabel-ds";
-import { localePath } from "@/i18n/markets";
-import { scrollToWaitlist, scrollToId } from "./landing-utils";
+import { ArrowRight, Check, ChevronDown, FileCheck2, Globe, Landmark, Menu, Share2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { localePath, type Locale } from "@/i18n/markets";
 import { useMarket } from "./market-context";
-import { ThemeToggle } from "./theme-toggle";
+import { WaitlistButton } from "./waitlist-form";
 import { Wordmark } from "./wordmark";
 
-/** On a tool page, the header gets a Share tool button that shares that tool's page. */
-export type ShareTool = { title: string; text: string };
+type ShareTool = { title: string; text: string };
 
-export function Header({ share }: { share?: ShareTool } = {}) {
+function ShareButton({ share }: { share: ShareTool }) {
     const t = useTranslations("nav");
-    const locale = useLocale();
-    const market = useMarket();
-    const [stuck, setStuck] = useState(false);
-    // AppHeader's mobile="menu" reads window.matchMedia while it first renders, which fails on the
-    // server. Render the inline header on the server, then remount with the phone menu in the browser.
-    const [inBrowser, setInBrowser] = useState(false);
-    useEffect(() => setInBrowser(true), []);
-    const [copied, setCopied] = useState(false);
+    const [status, setStatus] = useState<"linkCopied" | "shareFailed" | null>(null);
+    useEffect(() => {
+        if (!status) return;
+        const timer = window.setTimeout(() => setStatus(null), 3000);
+        return () => window.clearTimeout(timer);
+    }, [status]);
 
-    // Shares the tool's own page (never a report or the visitor's figures). Where the browser has no share
-    // sheet, it copies the text and link instead.
     async function shareTool() {
-        if (!share) return;
-        const url = `${window.location.origin}${window.location.pathname}`;
-        if (navigator.share) {
-            try {
-                await navigator.share({ title: share.title, text: share.text, url });
-            } catch {
-                // The visitor closed the share sheet.
-            }
-            return;
-        }
+        const url = window.location.origin + window.location.pathname +
+            (new URLSearchParams(location.search).get("lang") === "es" ? "?lang=es" : "");
         try {
-            await navigator.clipboard.writeText(`${share.text} ${url}`);
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 2500);
-        } catch {
-            // Clipboard blocked: nothing more to do.
+            if (navigator.share) {
+                await navigator.share({ ...share, url });
+            } else {
+                await navigator.clipboard.writeText(share.text + "\n" + url);
+                setStatus("linkCopied");
+            }
+        } catch (error) {
+            if (!(error instanceof DOMException && error.name === "AbortError")) setStatus("shareFailed");
         }
     }
 
-    // The language switch only shows where the market has more than one language (not on eudamoney.co.uk).
-    const otherLocale = market.locales.find((l) => l !== locale);
-    // The Spain calculator has Spanish too: open it in the language the visitor is reading.
-    const calculatorHref = `${market.taxCalculatorPath}${locale === "es" ? "?lang=es" : ""}`;
+    return (
+        <div className="relative">
+            <Button variant="ghost" className="eu-share size-11 rounded-full" onClick={shareTool} aria-label={t("shareTool")}>
+                {status === "linkCopied" ? <Check /> : <Share2 />}
+            </Button>
+            <span className="eu-share-status" role="status">{status && t(status)}</span>
+        </div>
+    );
+}
 
-    useEffect(() => {
-        const onScroll = () => setStuck(window.scrollY > 8);
-        onScroll();
-        window.addEventListener("scroll", onScroll, { passive: true });
-        return () => window.removeEventListener("scroll", onScroll);
-    }, []);
+export function Header({ path = "/", share, onLocaleChange }: {
+    path?: string;
+    share?: ShareTool;
+    onLocaleChange?: (locale: Locale) => void;
+}) {
+    const t = useTranslations("nav");
+    const locale = useLocale();
+    const market = useMarket();
+    const home = localePath(market, locale);
+    const section = useRef<HTMLElement | null>(null);
+
+    // Keep the mobile drawer from returning focus to its trigger after in-page navigation.
+    function rememberSection(event: React.MouseEvent<HTMLAnchorElement>) {
+        section.current = document.getElementById(event.currentTarget.hash.slice(1));
+    }
+
+    function restoreFocus(event: Event) {
+        if (!section.current) return;
+        event.preventDefault();
+        section.current.focus({ preventScroll: true });
+        section.current = null;
+    }
+
+    // The standalone calculator uses a query string and keeps the entered figures in memory.
+    const calculatorPath = (lang: string) => market.taxCalculatorPath + (lang === "es" ? "?lang=es" : "");
+    function languageOption(lang: Locale) {
+        const current = lang === locale;
+        const label = (
+            <>
+                {lang === "es" ? "Español" : "English"}
+                {current && <Check className="ml-auto" aria-hidden="true" />}
+            </>
+        );
+        if (onLocaleChange) {
+            return (
+                <button type="button" lang={lang} aria-current={current || undefined} onClick={() => onLocaleChange(lang)}>
+                    {label}
+                </button>
+            );
+        }
+        return (
+            <a hrefLang={lang} lang={lang} href={localePath(market, lang, path)} aria-current={current ? "page" : undefined}>
+                {label}
+            </a>
+        );
+    }
+
+    const tools = [
+        ...(market.contractReview ? [{
+            label: t("contractReview"), href: localePath(market, locale, "/contract-review"), icon: FileCheck2,
+        }] : []),
+        { label: t("taxCalculator"), href: calculatorPath(locale), icon: Landmark },
+    ];
 
     return (
-        <AppHeader
-            className="eu-header"
-            stuck={stuck}
-            logo={<Wordmark />}
-            brandHref={localePath(market, locale)}
-            brandLabel="EUDA"
-            key={inBrowser ? "menu" : "inline"}
-            mobile={inBrowser ? "menu" : "inline"}
-            end={
-                <nav className="eu-nav" aria-label={t("about")}>
-                    <span className="eu-nav__tools-menu">
-                        <MenuDropdown
-                            trigger={
-                                <Button variant="ghost" size="sm" iconEnd={<Icon name="chevron-down" size={14} />}>
-                                    {t("tools")}
-                                </Button>
-                            }
-                        >
-                            <MenuItem
-                                label={t("taxCalculator")}
-                                icon={<Icon name="landmark" size={16} />}
-                                trailing={market.flag}
-                                onClick={() => (window.location.href = calculatorHref)}
-                            />
-                            {market.contractReview && (
-                                <MenuItem
-                                    label={t("contractReview")}
-                                    icon={<Icon name="file-check" size={16} />}
-                                    trailing={market.flag}
-                                    onClick={() => (window.location.href = localePath(market, locale, "/contract-review"))}
-                                />
-                            )}
-                        </MenuDropdown>
-                    </span>
-                    {/* On a phone the nav sits in the header's "More options" sheet, where the dropdown opens off
-                        screen: there the tools show as plain links instead (globals.css swaps the two). */}
-                    <div className="eu-nav__tools-flat" role="group" aria-label={t("tools")}>
-                        <span className="eu-nav__group">{t("tools")}</span>
-                        <a className="eu-nav__link" href={calculatorHref}>
-                            <Icon name="landmark" size={16} />
-                            {t("taxCalculator")} {market.flag}
-                        </a>
-                        {market.contractReview && (
-                            <a className="eu-nav__link" href={localePath(market, locale, "/contract-review")}>
-                                <Icon name="file-check" size={16} />
-                                {t("contractReview")} {market.flag}
-                            </a>
-                        )}
-                    </div>
-                    <a className="eu-nav__link" href={market.communityUrl} target="_blank" rel="noopener noreferrer">
-                        {t("community")}
-                    </a>
-                    <a
-                        className="eu-nav__link"
-                        href="#about"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            scrollToId("about");
-                        }}
-                    >
-                        {t("about")}
-                    </a>
-                    {otherLocale && (
-                        <a className="eu-nav__link" href={localePath(market, otherLocale)} hrefLang={otherLocale}>
-                            <Icon name="globe" size={16} />
-                            {otherLocale.toUpperCase()}
-                        </a>
-                    )}
-                    {share && (
-                        <Button variant="ghost" size="sm" iconStart={<Icon name="share-2" size={14} />} onClick={shareTool}>
-                            {copied ? t("linkCopied") : t("shareTool")}
-                        </Button>
-                    )}
-                    <Button variant="secondary" size="sm" onClick={scrollToWaitlist}>
-                        {t("joinWaitlist")}
-                    </Button>
-                    <ThemeToggle />
+        <header className="eu-header">
+            <a className="eu-skip" href="#main">{t("skip")}</a>
+            <div className="eu-wrap">
+                <a href={home}><Wordmark /></a>
+                <nav aria-label={t("menu")} className="eu-nav">
+                    <a href={home + "#how-it-works"}>{t("how")}</a>
+                    <DropdownMenu modal={false}>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost">{t("tools")} <ChevronDown aria-hidden="true" /></Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent portalled={false} align="start" sideOffset={10}>
+                            {tools.map(({ label, href, icon: Icon }) => (
+                                <DropdownMenuItem key={href} asChild>
+                                    <a href={href}>
+                                        <Icon aria-hidden="true" />
+                                        {label}
+                                        <ArrowRight className="eu-tool-arrow" aria-hidden="true" />
+                                    </a>
+                                </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <a href={market.communityUrl} target="_blank" rel="noopener noreferrer">{t("community")}</a>
+                    <a href={home + "#about"}>{t("about")}</a>
                 </nav>
-            }
-        />
+                <div className="eu-actions">
+                    {share && <ShareButton share={share} />}
+                    {market.locales.length > 1 && (
+                        <DropdownMenu modal={false}>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="eu-language" aria-label={t("language") + " (" + locale.toUpperCase() + ")"}>
+                                    <Globe aria-hidden="true" /> {locale.toUpperCase()} <ChevronDown aria-hidden="true" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent portalled={false} align="end" sideOffset={10}>
+                                {market.locales.map((lang) => (
+                                    <DropdownMenuItem key={lang} asChild>
+                                        {languageOption(lang)}
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
+                    <WaitlistButton compact />
+                    <Sheet>
+                        <SheetTrigger asChild>
+                            <Button variant="ghost" className="eu-menu" aria-label={t("menu")}><Menu /></Button>
+                        </SheetTrigger>
+                        <SheetContent onCloseAutoFocus={restoreFocus} aria-describedby={undefined} closeLabel={t("close")} className="overflow-y-auto p-6">
+                            <SheetHeader className="p-0"><SheetTitle>{t("menu")}</SheetTitle></SheetHeader>
+                            <nav className="eu-sheet" aria-label={t("menu")}>
+                                <SheetClose asChild><a onClick={rememberSection} href={home + "#how-it-works"}>{t("how")}</a></SheetClose>
+                                <SheetClose asChild><a onClick={rememberSection} href={home + "#about"}>{t("about")}</a></SheetClose>
+                                <SheetClose asChild><a href={market.communityUrl} target="_blank" rel="noopener noreferrer">{t("community")}</a></SheetClose>
+                                <h3>{t("tools")}</h3>
+                                {tools.map(({ label, href, icon: Icon }) => (
+                                    <a key={href} href={href}><Icon aria-hidden="true" />{label}</a>
+                                ))}
+                                {market.locales.length > 1 && (
+                                    <>
+                                        <h3>{t("language")}</h3>
+                                        {market.locales.map((lang) => (
+                                            <SheetClose key={lang} asChild>{languageOption(lang)}</SheetClose>
+                                        ))}
+                                    </>
+                                )}
+                            </nav>
+                        </SheetContent>
+                    </Sheet>
+                </div>
+            </div>
+        </header>
     );
 }

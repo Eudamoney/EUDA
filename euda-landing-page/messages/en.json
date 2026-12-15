@@ -1,202 +1,265 @@
 {
     "meta": {
-        "title": "EUDA - Make Rent Work",
-        "description": "EUDA puts a slice of what rent costs you into a Rent Pot that grows. You pay the same. Your landlord gets the same."
+        "title": "Euda – Make rent work for you",
+        "description": "Pay your rent with Euda. Switch to a better deal on energy or broadband and the savings go straight into your Rent Pot."
     },
     "hero": {
-        "headline": "You've paid tens of thousands in rent.",
-        "headline2": "What do you have to show for it?",
-        "subheadline": "EUDA is the first platform that takes a slice of what rent costs you and puts it somewhere it can grow. You pay the same. Your landlord gets the same.",
-        "subheadlineBold": "You just stop leaving empty-handed."
+        "launch": {
+            "es": "Coming soon to Spain",
+            "uk": "Coming soon to the UK"
+        },
+        "headline": "Make rent",
+        "headline2": "work for you.",
+        "subheadline": "Pay your rent with Euda. Switch to a better deal on energy or broadband and the savings go straight into your Rent Pot."
+    },
+    "preview": {
+        "caption": "Example rent payment and Rent Pot balance",
+        "rent": "Rent paid",
+        "pot": "Rent Pot",
+        "growth": "{amount} this month",
+        "noteLink": "About these example amounts"
+    },
+    "trust": {
+        "rent": {
+            "title": "No extra fees",
+            "body": "Your rent stays the same."
+        },
+        "landlord": {
+            "title": "No landlord sign-up",
+            "body": "They get paid as usual."
+        },
+        "bank": {
+            "title": "Open banking",
+            "body": "You choose which account to link."
+        }
+    },
+    "journey": {
+        "label": "How it works",
+        "title": "Build your Rent Pot.",
+        "bank": {
+            "title": "Connect your bank",
+            "body": "Once Euda launches, link the account you use to pay rent through open banking. Euda uses your rent payments to build your renter profile."
+        },
+        "bills": {
+            "title": "Find better deals on bills",
+            "body": "Switch your energy or broadband to a better deal. The difference goes into your Rent Pot each month."
+        },
+        "friends": {
+            "title": "Invite other renters",
+            "body": "Invite friends who rent to join Euda. Referrals are another way to add to your Rent Pot."
+        },
+        "benefits": "More than savings.",
+        "profile": "A renter profile that reflects your payment history",
+        "access": "Access to homes from participating landlords",
+        "contract": "A rental contract review you can try today",
+        "try": "Check your contract",
+        "note": "The payment, balance and monthly savings are examples. Actual savings depend on your rent, bills and which offers you choose."
+    },
+    "about": {
+        "title": "Built by renters, for renters.",
+        "body": "Every month we pay for the place we call home. We started Euda because years of paying rent on time should count towards our next home, too.",
+        "launch": "We’re building Euda now. Join the waitlist to hear when we launch in your city, or tell us what matters to you in our community."
     },
     "waitlist": {
-        "placeholder": "Enter your email",
-        "cityPlaceholder": "City",
-        "button": "Join the Waitlist",
+        "placeholder": "you@example.com",
+        "button": "Join the waitlist",
         "joining": "Joining...",
         "success": "You're on the list!",
         "emailLabel": "Email",
         "cityLabel": "City (optional)",
         "genericError": "Something went wrong. Please try again.",
-        "successBody": "We'll be in touch soon.",
-        "alreadyJoined": "You're already on the waitlist. We'll be in touch soon.",
-        "invalidEmail": "Please enter a valid email address."
-    },
-    "howItWorks": {
-        "title": "How it Works",
-        "rentPot": "Rent Pot",
-        "noFees": "No fees",
-        "noCatches": "No catches",
-        "landlord": "Your landlord doesn't need to do anything"
-    },
-    "socialProof": {
-        "text": "Built by lifelong renters who are done watching it disappear."
-    },
-    "about": {
-        "title": "About EUDA",
-        "p1": "Renting was supposed to be temporary. For most of us, it isn't anymore.",
-        "p2pre": "The average renter spends",
-        "p2bold": "40% of their take-home pay",
-        "p2post": "on rent. None of it comes back.",
-        "p3": "We believe paying rent should earn you something back. And being a reliable, consistent tenant should earn you even more.",
-        "p5": "We're building this now. If you're a renter who's done watching rent disappear, get on the list."
-    },
-    "cta": {
-        "headline": "Make Rent",
-        "headline2": "Work.",
-        "joinWaitlist": "Join the Waitlist",
-        "joinCommunity": "Join Community"
+        "successBody": "We’ll email you when Euda launches.",
+        "invalidEmail": "Please enter a valid email address.",
+        "title": "Join the Euda waitlist",
+        "description": "By joining, you agree to receive launch emails from Euda. Add your city for local updates. You can unsubscribe at any time.",
+        "privacy": "Privacy policy"
     },
     "nav": {
         "tools": "Tools",
         "taxCalculator": "Where do your taxes go?",
         "community": "Community",
         "about": "About",
-        "joinWaitlist": "Join Waitlist",
+        "joinWaitlist": "Join waitlist",
         "themeToLight": "Switch to light mode",
         "themeToDark": "Switch to dark mode",
         "contractReview": "Check your rental contract",
         "shareTool": "Share tool",
-        "linkCopied": "Link copied"
+        "shareFailed": "Couldn’t share. Copy the link from the address bar.",
+        "linkCopied": "Link copied",
+        "how": "How it works",
+        "menu": "Menu",
+        "close": "Close",
+        "language": "Language",
+        "skip": "Skip to content"
     },
     "footer": {
         "terms": "Terms",
         "privacy": "Privacy",
         "contact": "Contact",
-        "copyright": "© 2026 EUDA. Built with love.",
+        "copyright": "© 2026 Euda",
         "legalLinks": "Legal information"
     },
-    "journey": {
-        "eyebrow": "Your first year",
-        "phase1Title": "Set up. Start saving.",
-        "step1Title": "Connect your bank",
-        "step1Body": "Link your account securely with open banking. Your renter profile is created for you.",
-        "step2Title": "Switch utilities and broadband",
-        "step2Body": "Move your bills to better deals. What you save goes into your Rent Pot.",
-        "step3Title": "Invite friends",
-        "step3Body": "Bring along friends who rent. Your pot grows faster together.",
-        "phase1Milestone": "in your Rent Pot by month 6",
-        "phase2Title": "More than money.",
-        "phase2Body": "Being a member makes renting better, not just cheaper.",
-        "unlockScore": "Renter profile score",
-        "unlock1": "Rental contract reviews",
-        "unlock2": "Access to honest and fair landlords with exclusive properties",
-        "unlock3": "Tools to make rent fairer",
-        "note": "Example amounts. What you save depends on your rent amount, bills and the actions you take with us.",
-        "noteLink": "See note on example amounts"
-    },
     "legal": {
-        "draftTitle": "Draft",
-        "draftBody": "This page is a draft. Text in [square brackets] is still to be confirmed by EUDA and its legal adviser.",
+        "updated": "Last updated 15 December 2026",
+        "links": {
+            "retention": "How long Anthropic keeps data",
+            "vercel": "Vercel Web Analytics",
+            "vercelDpa": "Vercel’s data processing terms",
+            "anthropicDpa": "Anthropic’s data processing terms",
+            "aepd": "Spain’s data protection agency (AEPD)",
+            "ico": "UK Information Commissioner’s Office (ICO)"
+        },
         "privacy": {
             "title": "Privacy policy",
-            "updated": "Last updated: [date]",
+            "intro": "You can explore Euda and use the tax calculator without signing up. Joining the waitlist and requesting a contract review are separate choices.",
             "sections": [
                 {
-                    "heading": "Who we are",
+                    "heading": "Who looks after your data",
                     "body": [
-                        "EUDA is run by [company legal name], [registered address], [company number]. We are the data controller for the personal data described here.",
-                        "Questions about your data: hello@euda.dev."
+                        "Euda is a project run by two independent founders. We decide together how this website uses personal data and share responsibility for it. You can reach either of us through the same address for questions, complaints or requests about your data."
+                    ],
+                    "links": [
+                        "contact"
                     ]
                 },
                 {
-                    "heading": "What we collect",
+                    "heading": "Joining the waitlist",
                     "body": [
-                        "When you join the waitlist we collect your email address, the city you enter (optional) and the date you signed up.",
-                        "[If you add the planned fields: the market and language you signed up in, and the advertising campaign that brought you to the site.]"
+                        "When you join, you agree to receive launch emails. We need your email address to contact you. Your city is optional and helps us send local updates. We also record the site you used (Spain or the UK), your chosen language and the time you joined.",
+                        "We use your consent to manage the list and send those updates. We store signups privately in Vercel Blob and can export the list to manage invitations. We keep your entry until you ask to leave or we finish sending launch updates, whichever comes first. To leave, email us from the address you used to sign up."
+                    ],
+                    "links": [
+                        "contact"
                     ]
                 },
                 {
-                    "heading": "Why we use it and our legal basis",
+                    "heading": "Using the tax calculator",
                     "body": [
-                        "We use your details to tell you when EUDA launches in your city and to send you the updates you signed up for.",
-                        "Legal basis: [your consent / our legitimate interests — to confirm with our adviser]."
+                        "The calculator works in your browser. Your earnings, employment type and results stay on the page. We do not send them to our servers, include them in analytics or attach them to a waitlist entry. The share button shares a link to the tool without your figures."
                     ]
                 },
                 {
-                    "heading": "Where it is stored and who processes it",
+                    "heading": "Checking a rental contract",
                     "body": [
-                        "The website is hosted by Vercel, and waitlist details are stored privately in Vercel's own storage (Vercel Blob). Vercel acts as our processor and only handles the data on our instructions.",
-                        "Storage region and international transfers: [to confirm, with the safeguards used, for example standard contractual clauses]."
+                        "For this preview, use a fictional contract or a copy with all personal information permanently removed. Check every page for names, addresses, signatures, ID numbers and bank details. Do not submit anyone else’s personal information.",
+                        "Choosing a file keeps it on your device. When you request a review, you agree to send the file and your language choice through our server to Anthropic. Its AI generates the report you see in your browser. We rely on your consent to process the file for this review. We do not save a copy of the file or report in our database or link it to your email.",
+                        "Anthropic’s standard API policy provides for deletion of inputs and outputs within 30 days. Different contractual terms, legal obligations or safety reviews can change that period. Check your report before sharing it, as it may repeat details from the file."
+                    ],
+                    "links": [
+                        "retention"
                     ]
                 },
                 {
-                    "heading": "How long we keep it",
+                    "heading": "Running and protecting the site",
                     "body": [
-                        "[We keep waitlist details until you ask us to remove them, or for [period] after launch, whichever comes first.]"
+                        "Vercel hosts the site and processes technical information such as your IP address, the page requested and the time of the request. We rely on our legitimate interests in keeping the site available, diagnosing errors and preventing misuse.",
+                        "To limit reviews per network, we store daily counts in Vercel Blob against a one-way hash derived from the IP address. Only today’s count affects the limit. Older records can remain in private storage until manually cleared. We use these records only to manage limits and investigate misuse."
                     ]
                 },
                 {
-                    "heading": "Contract review",
+                    "heading": "Browser storage and analytics",
                     "body": [
-                        "If you use the contract review, the contract you upload is sent to Anthropic, our AI provider, to be read and checked. We don't store it, and under Anthropic's terms for its API it isn't used to train AI models. The report you see leaves out personal details, and we don't keep a copy. [Anthropic's retention period and the transfer safeguards for this processing: to confirm.]",
-                        "To limit misuse, we count how many reviews each visitor runs per day, using a one-way hash of their IP address rather than the address itself. The counts are deleted after [period]."
+                        "The site may use a session cookie called NEXT_LOCALE for your language. Your browser also remembers a theme you choose and, if you join from the review screen, a flag so we can skip that invitation next time. The flag contains no email address. You can remove these preferences by clearing site data in your browser.",
+                        "We use Vercel Web Analytics to see which pages people visit and improve the site. It uses page addresses, referrers, approximate location and browser and device information to produce aggregate statistics. Vercel discards the visitor session identifier after 24 hours. Our legitimate interest is to improve the tools. We do not build advertising profiles."
+                    ],
+                    "links": [
+                        "vercel"
                     ]
                 },
                 {
-                    "heading": "Your rights",
+                    "heading": "Other services and international transfers",
                     "body": [
-                        "You can ask to see, correct or delete your data, object to how we use it, or withdraw your consent at any time. Email hello@euda.dev and we will reply within one month."
+                        "If you follow a community link, WhatsApp handles your visit under its own privacy policy. Other group members may see your phone number, profile and messages. Keep contracts and financial details out of the group.",
+                        "Vercel and Anthropic may process data outside the UK or European Economic Area, including in the United States. Their data processing terms describe safeguards for international transfers, including standard contractual clauses and UK provisions where applicable. You can ask us for details or a copy of the safeguards."
+                    ],
+                    "links": [
+                        "vercelDpa",
+                        "anthropicDpa"
                     ]
                 },
                 {
-                    "heading": "Cookies and analytics",
+                    "heading": "Your choices and rights",
                     "body": [
-                        "[This site does not set cookies. If cookie-free analytics are added, describe them here.]"
-                    ]
-                },
-                {
-                    "heading": "Complaints",
-                    "body": [
-                        "You can complain to the data protection authority: in the UK the Information Commissioner's Office (ico.org.uk), in Spain the Agencia Española de Protección de Datos (aepd.es)."
+                        "You can ask for a copy of your data, request corrections or deletion, object to processing based on legitimate interests, and ask us to restrict processing or provide a portable copy where applicable. You can withdraw consent at any time. This does not affect processing that took place before withdrawal.",
+                        "Email us with your request. Please leave out identity documents and contracts. We may need to confirm your identity. We use your correspondence to answer you and keep it for as long as needed to resolve the request and meet our legal obligations.",
+                        "You can also complain to your local data protection authority. In Spain you can contact the AEPD. In the UK you can contact the ICO."
+                    ],
+                    "links": [
+                        "contact",
+                        "aepd",
+                        "ico"
                     ]
                 }
             ]
         },
         "terms": {
             "title": "Terms of use",
-            "updated": "Last updated: [date]",
+            "intro": "Euda is a preview of a service for renters. You can try the tools and join the waitlist for free. Keep paying your rent through your usual payment method.",
             "sections": [
                 {
-                    "heading": "About these terms",
+                    "heading": "Who runs Euda",
                     "body": [
-                        "These terms cover your use of this website, run by [company legal name]. By using the site you agree to them."
+                        "Two independent founders run this site under the name Euda. These terms cover the website, its tools and the waitlist. You can contact us with questions or report a problem at any time."
+                    ],
+                    "links": [
+                        "contact"
                     ]
                 },
                 {
-                    "heading": "The waitlist",
+                    "heading": "What the preview can do",
                     "body": [
-                        "Joining the waitlist is free and does not create an account or any obligation on either side. EUDA is not yet available, and features, examples and amounts on this site may change before launch."
+                        "This version of Euda cannot take rent payments, connect to your bank, hold funds or switch your bills. It does not open a financial account or create a renter profile. Never send us rent, bank credentials or payment instructions.",
+                        "The payment confirmation, Rent Pot balance and savings shown on the site are illustrations. They do not represent a transaction, money owed to you or guaranteed savings."
                     ]
                 },
                 {
-                    "heading": "Tax calculators and examples",
+                    "heading": "Joining the waitlist",
                     "body": [
-                        "The tax calculators and the Rent Pot examples are estimates for information only. They are not tax, financial or legal advice. Check your own situation with HMRC, the Agencia Tributaria or a qualified adviser."
+                        "Joining lets us email you about the launch. It creates no obligation to use or pay for a future service. We may change the features, timing or locations before launch. You can leave the list at any time by emailing us."
+                    ],
+                    "links": [
+                        "privacy"
                     ]
                 },
                 {
-                    "heading": "Our content",
+                    "heading": "Using the tax calculator",
                     "body": [
-                        "The EUDA name, logo and site content belong to [company legal name]. Please don't copy them without permission."
+                        "The calculator estimates annual contributions and illustrates how public spending is distributed. It uses the assumptions and sources shown in the tool. Your circumstances and current rates may change the result. It cannot file a return or establish what you owe.",
+                        "Check the figures with the relevant tax authority or a qualified adviser before making a financial decision."
                     ]
                 },
                 {
-                    "heading": "Liability",
+                    "heading": "Using the contract checker",
                     "body": [
-                        "[Limitation of liability wording, to be supplied by our adviser.]"
+                        "Use only a fictional or fully anonymised document that you have permission to share. When you request a check, we send the file to Anthropic for AI analysis. You keep your rights to the document. Joining the waitlist is optional.",
+                        "The Spanish tool uses selected sources on rental law in Spain. The UK tool covers England only. The report can miss a clause, misread a document or apply the wrong rule. It is for information and does not create a lawyer–client relationship.",
+                        "Verify the original terms and seek qualified local advice before signing, withholding rent or taking action in a dispute."
+                    ],
+                    "links": [
+                        "privacy"
                     ]
                 },
                 {
-                    "heading": "Governing law",
+                    "heading": "Responsible use and content",
                     "body": [
-                        "[These terms are governed by the laws of [England and Wales / Spain].]"
+                        "You may share links, discuss the preview and keep a copy of your results. Euda’s creators and other rights holders retain their rights in the site, brand and materials.",
+                        "Respect other people’s privacy. Do not bypass usage limits, disrupt the site or try to access other people’s data. We may limit access to protect users and keep the tools available."
                     ]
                 },
                 {
-                    "heading": "Changes and contact",
+                    "heading": "Availability and responsibility",
                     "body": [
-                        "We may update these terms; the date at the top shows the latest version. Questions: hello@euda.dev."
+                        "We may update or pause the tools. We cannot promise that every result is complete or that the site will always be available. Check important information independently before relying on it.",
+                        "Applicable law determines our responsibility for any loss. These terms preserve your mandatory consumer protections and any liability that the law does not allow us to limit. They do not restrict your right to bring a claim in a court available to you under applicable law."
+                    ]
+                },
+                {
+                    "heading": "Changes and questions",
+                    "body": [
+                        "If we change these terms, we will publish the new version here and update the date above. Please contact us if you find an error or have a question."
+                    ],
+                    "links": [
+                        "contact"
                     ]
                 }
             ]
@@ -204,15 +267,15 @@
     },
     "review": {
         "metaTitle": "Check your rental contract — EUDA",
-        "metaDescription": "Upload your Spanish rental contract and see what's fair, what's against the law, and what to do. Free, checked against the LAU.",
+        "metaDescription": "Try an AI review of a sample rental contract under Spain’s tenancy law. Use a fictional or fully anonymised document.",
         "eyebrow": "Free tool · Spain",
         "title": "Check your rental contract.",
-        "lead": "Upload your contract and see, in about a minute, what's fair, what's against the law and what to do about it. Checked against Spain's tenancy law (LAU).",
+        "lead": "Try a sample contract to see which clauses may need a closer look under Spain’s tenancy law (LAU). You’ll get an AI-generated report in about a minute.",
         "uploadLabel": "Your contract",
         "uploadHelp": "One PDF, or up to 6 photos of the pages · max 4 MB",
         "uploadPrompt": "Drag your contract here or browse",
         "remove": "Remove",
-        "privacyNote": "We don't keep your contract. It's sent to our AI provider (Anthropic) to be read, then deleted, and it's never used to train AI. Personal details are left out of the report.",
+        "privacyNote": "Use a fictional or fully anonymised copy. Remove names, addresses, signatures, ID numbers and bank details. When you request a review, you agree to send the file to Anthropic for AI analysis. Its standard retention period is up to 30 days, with exceptions.",
         "privacyLink": "Privacy policy",
         "submit": "Check my contract",
         "working": "Reading your contract…",
@@ -284,19 +347,19 @@
         "again": "Check another contract",
         "howTitle": "How it works",
         "how1Title": "Upload",
-        "how1Body": "A PDF or photos of your contract. Nothing to sign up for.",
+        "how1Body": "Choose a sample PDF or photos with all personal details removed. No signup needed.",
         "how2Title": "We check it",
-        "how2Body": "AI reads every clause and compares it with the LAU, the rent-increase index and key Supreme Court rulings.",
+        "how2Body": "AI compares the text with selected sources on Spanish rental law, rent increases and court rulings.",
         "how3Title": "You get a plan",
         "how3Body": "What's fair, what's against the law, what to ask your landlord and what to keep.",
         "uk": {
             "metaTitle": "Check your tenancy agreement — EUDA",
-            "metaDescription": "Upload your tenancy agreement and see what's fair, what's against the law in England, and what to do. Free, checked against the Renters' Rights Act, the Tenant Fees Act and more.",
+            "metaDescription": "Try an AI review of a sample tenancy agreement under the law in England. Use a fictional or fully anonymised document.",
             "eyebrow": "Free tool · England",
             "title": "Check your tenancy agreement.",
-            "lead": "Upload your tenancy agreement and see, in about a minute, what's fair, what's against the law and what to do about it. Checked against the law in England, including the Renters' Rights Act 2025.",
+            "lead": "Try a sample agreement to see which clauses may need a closer look under the law in England. You’ll get an AI-generated report in about a minute.",
             "notAdvice": "This is an automated check, not legal advice. For anything serious, talk to Shelter, Citizens Advice, your council's private housing team or a housing solicitor.",
-            "how2Body": "AI reads every clause and compares it with the Housing Act 1988 as changed by the Renters' Rights Act, the Tenant Fees Act, deposit protection rules and unfair-terms law.",
+            "how2Body": "AI compares the text with selected sources on rental law in England, including deposit protection and unfair terms.",
             "leaseType": {
                 "primary_residence": "Assured periodic tenancy",
                 "temporary": "Holiday or short let",
@@ -312,15 +375,16 @@
         },
         "shareText": "Check your Spanish rental contract for free with EUDA 🇪🇸",
         "gate": {
-            "title": "Where should we send your report?",
-            "body": "Your contract is being checked now. Enter your email to get your report and join EUDA, the platform that makes your rent count.",
+            "title": "Join the Euda waitlist?",
+            "body": "Your report will appear on this page. You can also sign up for an email when Euda launches.",
             "emailLabel": "Email",
             "placeholder": "you@example.com",
-            "submit": "Continue to my report",
-            "skip": "Skip for now",
-            "note": "No spam. Unsubscribe any time.",
+            "submit": "Join the waitlist",
+            "skip": "Continue without signing up",
+            "note": "Your report is available either way. You can unsubscribe at any time.",
             "invalid": "Please enter a valid email address.",
             "failed": "Something went wrong. Please try again."
-        }
+        },
+        "ready": "Ready to upload"
     }
 }

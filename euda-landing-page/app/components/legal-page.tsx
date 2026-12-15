@@ -1,38 +1,63 @@
-"use client";
-
-import { useTranslations } from "next-intl";
-import { Callout } from "whitelabel-ds";
+import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
+import { headers } from "next/headers";
+import { getLocale, getTranslations } from "next-intl/server";
+import { localePath, marketForHost } from "@/i18n/markets";
 import { Header } from "./header";
-import { SiteFooter } from "./site-footer";
 
-/**
- * A privacy or terms page. The copy lives in messages/*.json under legal.<page>: a title, an "updated" line
- * and sections of { heading, body }. Text in [square brackets] is a placeholder for EUDA (or its legal
- * adviser) to fill in; the draft notice at the top stays until the wording is final.
- */
-export function LegalPage({ page }: { page: "privacy" | "terms" }) {
-    const t = useTranslations("legal");
-    const sections = t.raw(`${page}.sections`) as { heading: string; body: string[] }[];
+const resources = {
+    retention: "https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data",
+    vercel: "https://vercel.com/docs/analytics/privacy-policy",
+    vercelDpa: "https://vercel.com/legal/dpa",
+    anthropicDpa: "https://www.anthropic.com/legal/data-processing-addendum",
+    aepd: "https://sedeaepd.gob.es/",
+    ico: "https://ico.org.uk/make-a-complaint/data-protection-complaints/",
+};
+
+type LegalSection = {
+    heading: string;
+    body: string[];
+    links?: (keyof typeof resources | "contact" | "privacy")[];
+};
+
+export async function LegalPage({ page }: { page: "privacy" | "terms" }) {
+    const t = await getTranslations("legal");
+    const locale = await getLocale();
+    const market = marketForHost((await headers()).get("host"));
+    const sections = t.raw(`${page}.sections`) as LegalSection[];
 
     return (
         <div className="eu-page">
-            <Header />
-            <main className="eu-wrap eu-legal">
-                <h1 className="eu-h2">{t(`${page}.title`)}</h1>
-                <p className="eu-legal__updated">{t(`${page}.updated`)}</p>
-                <Callout title={t("draftTitle")}>{t("draftBody")}</Callout>
-                {sections.map((s) => (
-                    <section key={s.heading} className="eu-legal__section">
-                        <h2 className="eu-legal__heading">{s.heading}</h2>
-                        {s.body.map((p, i) => (
-                            <p key={i} className="eu-body">
-                                {p}
-                            </p>
-                        ))}
+            <Header path={`/${page}`} />
+            <main id="main" tabIndex={-1} className="eu-wrap eu-legal">
+                <header className="eu-legal__intro">
+                    <h1 className="eu-h2">{t(`${page}.title`)}</h1>
+                    <time dateTime="2026-12-15">{t("updated")}</time>
+                    <p className="eu-lead">{t(`${page}.intro`)}</p>
+                </header>
+                {sections.map(({ heading, body, links }) => (
+                    <section key={heading} className="eu-legal__section">
+                        <h2 className="eu-legal__heading">{heading}</h2>
+                        {body.map((paragraph) => <p key={paragraph} className="eu-body">{paragraph}</p>)}
+                        {links?.map((link) => {
+                            if (link === "contact") {
+                                return <a key={link} href="mailto:hello@euda.dev"><Mail aria-hidden="true" />hello@euda.dev</a>;
+                            }
+                            if (link === "privacy") {
+                                return (
+                                    <a key={link} href={localePath(market, locale, "/privacy")}>
+                                        {t("privacy.title")} <ArrowRight aria-hidden="true" />
+                                    </a>
+                                );
+                            }
+                            return (
+                                <a key={link} href={resources[link]}>
+                                    {t(`links.${link}`)} <ArrowUpRight aria-hidden="true" />
+                                </a>
+                            );
+                        })}
                     </section>
                 ))}
             </main>
-            <SiteFooter />
         </div>
     );
 }

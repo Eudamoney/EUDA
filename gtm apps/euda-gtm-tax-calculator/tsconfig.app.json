@@ -3,9 +3,19 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     "target": "ES2022",
     "useDefineForClassFields": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": ["ES2022", "ES2023.Intl", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "types": ["vite/client"],
+    "paths": {
+      "@/*": ["../../euda-landing-page/*"],
+      "next-intl": ["./node_modules/use-intl"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "radix-ui": ["./node_modules/radix-ui"],
+      "cn": ["./node_modules/cn"],
+      "class-variance-authority": ["./node_modules/class-variance-authority"],
+      "lucide-react": ["./node_modules/lucide-react"]
+    },
     "skipLibCheck": true,
 
     /* Bundler mode */

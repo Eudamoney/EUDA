@@ -9,7 +9,7 @@ const handlers = {
     uk: createMiddleware(marketRouting(MARKETS.uk)),
 };
 
-export default function middleware(request: NextRequest) {
+export default function proxy(request: NextRequest) {
     return handlers[marketForHost(request.headers.get('host')).id](request);
 }
 
