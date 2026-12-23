@@ -28,7 +28,9 @@ La jurisprudencia ha consolidado que:
 
 3. **Urgencia**: El arrendatario puede realizar reparaciones urgentes sin consentimiento previo del arrendador cuando sean necesarias para evitar un daño inminente o una incomodidad grave, con derecho a ser reembolsado (art. 21.3 LAU).
 
-### Pequeñas reparaciones (Art. 21.4 LAU)
+4. **Requerimiento con presupuesto**: Desde el 8 de octubre de 2026, el artículo 21.5 de la LAU permite al arrendatario requerir la reparación por escrito con un presupuesto. Si el arrendador no responde en quince días naturales, puede ejecutarla y descontarla de la renta.
+
+### Pequeñas reparaciones (Art. 21.4 LAU; en la vivienda temporal corresponden al arrendador, art. 21 bis)
 
 La jurisprudencia distingue entre:
 

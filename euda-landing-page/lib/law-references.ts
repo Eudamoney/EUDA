@@ -11,6 +11,9 @@ export type LawReference = {
 // provides citation text, never the URL. Keep the two LAU editions distinct.
 const BOE = "https://www.boe.es/buscar";
 const LAU = `${BOE}/act.php?id=BOE-A-1994-26003`;
+const LAU_REVIEWED = `${LAU}&p=20261113&tn=1`;
+const LAU_PREVIOUS = `${LAU}&p=20230525&tn=1`;
+const DECREE = `${BOE}/act.php?id=BOE-A-2026-20823`;
 const IRAV = `${BOE}/doc.php?id=BOE-A-2024-26685`;
 const articlePrefix = /^art(?:s|[íi]culos?|icles?)?\.?\s*(?=\d)/i;
 const sectionPrefix = /^(?:sections?|ss?)\.?\s*(?=\d)/i;
@@ -43,39 +46,69 @@ function provisions(text: string, list: string, prefix: RegExp, resolve: (number
 
 // Numbered paragraphs in the included Spanish texts. BOE links point to
 // the whole article, even when the displayed citation names a paragraph.
-const lauParagraphs: Record<number, number> = {
+const lauParagraphs: Record<string, number> = {
+    2: 3, 3: 2, 4: 6, 7: 2, 8: 2, 9: 4, "9 bis": 2, 10: 4, 11: 3, 12: 4, 13: 3, 15: 2,
+    16: 4, 17: 9, 18: 2, 19: 4, 20: 5, 21: 5, 22: 3, 23: 2, 24: 2, 25: 8, 27: 4, 36: 7, 37: 2,
+};
+// The wording before 8 October 2026, which older contracts may still follow.
+const previousLauParagraphs: Record<string, number> = {
     2: 2, 3: 2, 4: 6, 8: 2, 9: 3, 10: 4, 12: 4, 13: 3, 15: 2, 16: 4, 17: 7,
     18: 2, 19: 4, 20: 4, 21: 4, 22: 3, 23: 2, 24: 2, 25: 8, 27: 4, 36: 6,
 };
-const madridParagraphs: Record<number, number> = { 3: 2, 4: 3, 5: 3, 6: 3, 7: 2, 8: 3, 9: 3, 12: 4 };
+// BOE fragments that don't follow the article number.
+const lauFragments: Record<string, string> = { "9 bis": "a9-2", "21 bis": "a2-2" };
+const dispositions: { pattern: RegExp; label: string; path: string; fragment: string }[] = [
+    { pattern: /adicional (?:duod[ée]cima|12\.?ª?)/i, label: "LAU disposición adicional duodécima", path: "LAU", fragment: "da-2" },
+    { pattern: /transitoria (?:s[ée]ptima|7\.?ª?)/i, label: "LAU disposición transitoria séptima", path: "LAU", fragment: "dt" },
+    { pattern: /transitoria (?:octava|8\.?ª?)/i, label: "LAU disposición transitoria octava", path: "LAU", fragment: "dt-2" },
+    { pattern: /transitoria (?:primera|1\.?ª?)/i, label: "RDL 29/2026 disposición transitoria primera", path: "RDL", fragment: "dt" },
+    { pattern: /final (?:quinta|5\.?ª?)/i, label: "RDL 29/2026 disposición final quinta", path: "RDL", fragment: "df-5" },
+    { pattern: /final (?:sexta|6\.?ª?)/i, label: "RDL 29/2026 disposición final sexta", path: "RDL", fragment: "df-6" },
+];
+const madridParagraphs: Record<string, number> = { 3: 2, 4: 3, 5: 3, 6: 3, 7: 2, 8: 3, 9: 3, 12: 4 };
 
 const spanishActs = [
     {
         name: "LAU",
         paragraphs: lauParagraphs,
         pattern: /\b(?:LAU\b(?:\s*\(Ley 29\/1994\))?|Ley (?:29\/1994(?:, de 24 de noviembre)?(?:,? de Arrendamientos Urbanos)?|de Arrendamientos Urbanos)(?:\s*\(LAU\))?)(?!\w)/i,
-        article: (n: number) => {
-            if (!(n >= 1 && n <= 28) && n !== 36 && n !== 37) return;
-            return { href: `${LAU}#a${n}`, reviewedHref: `${LAU}&p=20230525&tn=1#a${n}` };
+        article: (n: string) => {
+            const number = parseInt(n);
+            if (n.includes("bis") ? !lauFragments[n] : !(number >= 1 && number <= 28) && number !== 36 && number !== 37) return;
+            const fragment = lauFragments[n] ?? `a${n}`;
+            return { href: `${LAU}#${fragment}`, reviewedHref: `${LAU_REVIEWED}#${fragment}` };
         },
-    },
-    {
-        name: "RDL 6/2022",
-        pattern: /\b(?:Real Decreto-ley|RDL) 6\/2022\b/i,
-        // BOE article fragments are not always the article number.
-        article: (n: number) => n === 46 ? { href: `${BOE}/act.php?id=BOE-A-2022-4972#a4-8` } : undefined,
     },
     {
         name: "Ley 12/1997 (Madrid)",
         paragraphs: madridParagraphs,
         pattern: /\bLey 12\/1997\b(?: \((?:Comunidad de )?Madrid\)| de la Comunidad de Madrid|, de 4 de junio)?/i,
-        article: (n: number) => n >= 1 && n <= 12 ? { href: `${BOE}/act.php?id=BOE-A-1998-7942#a${n}` } : undefined,
+        article: (n: string) => Number(n) >= 1 && Number(n) <= 12 ? { href: `${BOE}/act.php?id=BOE-A-1998-7942#a${n}` } : undefined,
     },
 ];
 
 function spanishReferences(text: string): LawReference[] {
     if (/^(?:IRAV|BOE-A-2024-26685|Resolución (?:del INE )?de 18 de diciembre de 2024(?: \(IRAV\))?)$/i.test(text)) {
         return [{ label: text, publisher: "BOE", href: IRAV }];
+    }
+
+    const disposition = /disp(?:osici[óo]n|\.)?\s+(.+)/i.exec(text);
+    if (disposition) {
+        const act = /29\/2026/.test(text) ? "RDL" : /\bLAU\b|29\/1994/.test(text) ? "LAU" : "";
+        const source = dispositions.find(({ pattern, path }) => path === act && pattern.test(disposition[1]));
+        if (!source) return [{ label: text }];
+        return [act === "RDL"
+            ? { label: source.label, publisher: "BOE", href: `${DECREE}#${source.fragment}` }
+            : { label: source.label, publisher: "BOE", href: `${LAU}#${source.fragment}`, reviewedHref: `${LAU_REVIEWED}#${source.fragment}` }];
+    }
+
+    // "LAU art. 11 (redacción anterior)": link to the wording an older contract follows.
+    const previous = / \(redacci[óo]n anterior\)$/i.exec(text);
+    if (previous) {
+        const article = /^LAU arts?\. (\d{1,2})(?:\.(\d))?(?:\.?[a-z]\))?$/i.exec(text.slice(0, previous.index));
+        const known = article && spanishActs[0].article(article[1]);
+        if (!known || (article[2] && Number(article[2]) > (previousLauParagraphs[article[1]] ?? 0))) return [{ label: text }];
+        return [{ label: text, publisher: "BOE", href: `${LAU_PREVIOUS}#a${article[1]}` }];
     }
 
     for (const act of spanishActs) {
@@ -89,9 +122,9 @@ function spanishReferences(text: string): LawReference[] {
             ? before.replace(/(?:,| de la| del| of the| of)\s*$/i, "").trim()
             : after.replace(/^[:,–-]\s*/, "");
         return provisions(text, articles, articlePrefix, number => {
-            const article = /^([1-9]\d?)(?:\.([1-9]\d?)|\(([1-9]\d?)\))?(?:\([a-z]\)|\.[a-z]\)?)?$/i.exec(number);
+            const article = /^([1-9]\d?(?: bis)?)(?:\.([1-9]\d?)|\(([1-9]\d?)\))?(?:\([a-z]\)|\.[a-z]\)?)?$/i.exec(number);
             if (!article) return;
-            const n = Number(article[1]);
+            const n = article[1].toLowerCase();
             const paragraph = article[2] ?? article[3];
             if (paragraph && Number(paragraph) > (act.paragraphs?.[n] ?? 0)) return;
             const source = act.article(n);

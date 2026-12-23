@@ -12,6 +12,10 @@
 
 La jurisprudencia ha consolidado que el arrendador dispone de un plazo de **un mes** desde la entrega efectiva de las llaves para restituir la fianza. Transcurrido ese plazo sin devolución, el saldo pendiente devenga el **interés legal del dinero** (art. 36.4 LAU).
 
+### Documento de finalización
+
+Desde el 8 de octubre de 2026, el artículo 36.7 de la LAU pide que las partes firmen al final un documento sobre el estado de la vivienda. Si no se firma, o no recoge desperfectos, se presume que la vivienda se entregó en buen estado, salvo prueba en contrario.
+
 ### No compensación automática con rentas adeudadas
 
 El Tribunal Supremo y las Audiencias Provinciales han establecido que **no procede compensar automáticamente la fianza con las rentas adeudadas** en el momento de la demanda de desahucio. Conforme al artículo 1196 del Código Civil, para que opere la compensación es necesario que:

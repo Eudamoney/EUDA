@@ -13,7 +13,7 @@ The aim is to give renters an accurate answer that search engines and AI assista
 
 - One article answers one question a renter would type. Check `euda-landing-page/content/blog` first: update an existing article rather than writing a near-duplicate.
 - Every legal claim, date and figure must come from the official text **as it is in force today**, read in this session: legislation.gov.uk and GOV.UK for England; the BOE (consolidated text), INE and Comunidad de Madrid for Spain. Use ONS or INE for figures.
-- `euda-landing-page/legal/` is a starting point only. It can be out of date. In particular, Real Decreto-ley 29/2026 (in force 8 October 2026) rewrote parts of the LAU.
+- `euda-landing-page/legal/` is a starting point only. It can be out of date: check the edition in `legal/es/SOURCES.md` against the BOE. The Spanish LAU there is the text updated on 13 November 2026, with Real Decreto-ley 29/2026 (in force 8 October 2026). Real Decreto-ley 28/2026, which would have lengthened article 10 extensions, was repealed in November 2026: don't cite it.
 - Use news, law firm and agency pages to find questions and leads, never as the source for a claim.
 - If something can't be confirmed, leave it out or say plainly that it isn't confirmed.
 

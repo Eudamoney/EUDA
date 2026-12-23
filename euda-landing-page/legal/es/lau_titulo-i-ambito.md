@@ -1,36 +1,35 @@
-# Título I. Ámbito de la Ley
+# LAU. Título I. Ámbito de la Ley
 
 ## Metadata
-
 - **Fuente**: BOE-A-1994-26003
 - **Norma**: Ley 29/1994, de 24 de noviembre, de Arrendamientos Urbanos
-- **Última consolidación**: 25/05/2023
+- **Última consolidación**: 13/11/2026 (incluye el Real Decreto-ley 29/2026, en vigor desde el 08/10/2026)
 
-## Artículo 1. Ámbito de aplicación.
+### Artículo 1. Ámbito de aplicación.
 
 La presente ley establece el régimen jurídico aplicable a los arrendamientos de fincas urbanas que se destinen a vivienda o a usos distintos del de vivienda.
 
-## Artículo 2. Arrendamiento de vivienda.
+### Artículo 2. Arrendamiento de vivienda.
 
-1. Se considera arrendamiento de vivienda aquel arrendamiento que recae sobre una edificación habitable cuyo destino primordial sea satisfacer la necesidad permanente de vivienda del arrendatario.
+1. Se considera arrendamiento de vivienda habitual aquel arrendamiento que recae sobre una edificación habitable cuyo destino primordial sea satisfacer la necesidad de vivienda del arrendatario, incluido el arrendamiento parcial de una habitación o estancia de la vivienda.
 
 2. Las normas reguladoras del arrendamiento de vivienda se aplicarán también al mobiliario, los trasteros, las plazas de garaje y cualesquiera otras dependencias, espacios arrendados o servicios cedidos como accesorios de la finca por el mismo arrendador.
 
-## Artículo 3. Arrendamiento para uso distinto del de vivienda.
+3. Se entenderá por arrendamiento de vivienda temporal aquel arrendamiento que recae sobre una edificación habitable, incluido el arrendamiento parcial de una habitación o estancia, que venga a cubrir la necesidad de vivienda del arrendatario cuando éste se encuentra temporalmente desplazado de su domicilio habitual, por causa justificada y acreditable.
+
+### Artículo 3. Arrendamiento para uso distinto del de vivienda.
 
 1. Se considera arrendamiento para uso distinto del de vivienda aquel arrendamiento que, recayendo sobre una edificación, tenga como destino primordial uno distinto del establecido en el artículo anterior.
 
-2. En especial, tendrán esta consideración los arrendamientos de fincas urbanas celebrados por temporada, sea ésta de verano o cualquier otra, y los celebrados para ejercerse en la finca una actividad industrial, comercial, artesanal, profesional, recreativa, asistencial, cultural o docente, cualquiera que sean las personas que los celebren.
+2. Tendrán esta consideración los celebrados para ejercerse en la finca una actividad industrial, comercial, artesanal, profesional, asistencial, cultural o docente, cualesquiera que sean las personas que los celebren, quedando en todo caso excluidos los que tengan por objeto el alojamiento u hospedaje de personas.
 
-## Artículo 4. Régimen aplicable.
+### Artículo 4. Régimen aplicable.
 
 1. Los arrendamientos regulados en la presente Ley se someterán de forma imperativa a lo dispuesto en los títulos I y IV de la misma y a lo dispuesto en los apartados siguientes de este artículo.
 
-2. Respetando lo establecido en el apartado anterior, los arrendamientos de vivienda se regirán por los pactos, cláusulas y condiciones determinados por la voluntad de las partes, en el marco de lo establecido en el título II de la presente ley y, supletoriamente, por lo dispuesto en el [Código Civil](https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763).
+2. Respetando lo establecido en el apartado anterior, los arrendamientos de vivienda previstos en el artículo 2 se regirán por los pactos, cláusulas y condiciones determinadas por la voluntad de las partes, en el marco de lo establecido en el título II de la presente ley y, supletoriamente, por lo dispuesto en el Código Civil.
 
-Se exceptúan de lo así dispuesto los arrendamientos de viviendas cuya superficie sea superior a 300 metros cuadrados o en los que la renta inicial en cómputo anual exceda de 5,5 veces el salario mínimo interprofesional en cómputo anual y el arrendamiento corresponda a la totalidad de la vivienda. Estos arrendamientos se regirán por la voluntad de las partes, en su defecto, por lo dispuesto en el Título II de la presente ley y, supletoriamente, por las disposiciones del [Código Civil](https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763).
-
-3. Sin perjuicio de lo dispuesto en el apartado 1, los arrendamientos para uso distinto del de vivienda se rigen por la voluntad de las partes, en su defecto, por lo dispuesto en el título III de la presente ley y, supletoriamente, por lo dispuesto en el [Código Civil](https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763).
+3. Sin perjuicio de lo dispuesto en el apartado 1, los arrendamientos para uso distinto del de vivienda se rigen por la voluntad de las partes, en su defecto, por lo dispuesto en el título III de la presente ley y, supletoriamente, por lo dispuesto en el Código Civil.
 
 4. La exclusión de la aplicación de los preceptos de esta ley, cuando ello sea posible, deberá hacerse de forma expresa respecto de cada uno de ellos.
 
@@ -38,21 +37,7 @@ Se exceptúan de lo así dispuesto los arrendamientos de viviendas cuya superfic
 
 6. Las partes podrán señalar una dirección electrónica a los efectos de realizar las notificaciones previstas en esta ley, siempre que se garantice la autenticidad de la comunicación y de su contenido y quede constancia fehaciente de la remisión y recepción íntegras y del momento en que se hicieron.
 
-### Historial de reformas
-
-Se modifica el apartado 2 por el art. 1.1 del Real Decreto-ley 7/2019, de 1 de marzo. [Ref. BOE-A-2019-3108](https://www.boe.es/buscar/act.php?id=BOE-A-2019-3108#ap)
-
-Téngase en cuenta, para los contratos celebrados con anterioridad, lo dispuesto en la disposición transitoria 1 del citado Real Decreto-ley.
-
-Se deja sin efecto la modificación del apartado 2 por Resolución de 22 de enero de 2019 que publica el Acuerdo del Congreso de los Diputados por el que se deroga el Real Decreto-ley 21/2018, de 14 de diciembre. [Ref. BOE-A-2019-799](https://www.boe.es/buscar/doc.php?id=BOE-A-2019-799)
-
-Se modifica el apartado 2 por el art. 1.1 del Real Decreto-ley 21/2018, de 14 de diciembre. [Ref. BOE-A-2018-17293](https://www.boe.es/buscar/act.php?id=BOE-A-2018-17293#ap)
-
-Téngase en cuenta, para los contratos celebrados con anterioridad, lo dispuesto en la disposición transitoria 1 del citado Real Decreto-ley.
-
-Se modifica por el art. 1.1 de la Ley 4/2013, de 4 de junio. [Ref. BOE-A-2013-5941](https://www.boe.es/buscar/doc.php?id=BOE-A-2013-5941).
-
-## Artículo 5. Arrendamientos excluidos.
+### Artículo 5. Arrendamientos excluidos.
 
 Quedan excluidos del ámbito de aplicación de esta ley:
 
@@ -64,18 +49,6 @@ c) Los contratos en que, arrendándose una finca con casa-habitación, sea el ap
 
 d) El uso de las viviendas universitarias, cuando éstas hayan sido calificadas expresamente como tales por la propia Universidad propietaria o responsable de las mismas, que sean asignadas a los alumnos matriculados en la correspondiente Universidad y al personal docente y de administración y servicios dependiente de aquélla, por razón del vínculo que se establezca entre cada uno de ellos y la Universidad respectiva, a la que corresponderá en cada caso el establecimiento de las normas a que se someterá su uso.
 
-e) La cesión temporal de uso de la totalidad de una vivienda amueblada y equipada en condiciones de uso inmediato, comercializada o promocionada en canales de oferta turística o por cualquier otro modo de comercialización o promoción, y realizada con finalidad lucrativa, cuando esté sometida a un régimen específico, derivado de su normativa sectorial turística.
+e) La cesión temporal de uso de la totalidad o parte, de acuerdo con la normativa de las administraciones competentes en materia turística, de una vivienda amueblada y equipada en condiciones de uso inmediato, comercializada o promocionada en canales de oferta turística o por cualquier otro modo de comercialización o promoción, y realizada con finalidad lucrativa, cuando esté sometida a un régimen específico, derivado de su normativa sectorial turística. La duración máxima de este tipo de cesión, que será fijada por las administraciones competentes, no podrá en ningún caso superar los treinta y un días.
 
-### Historial de reformas
-
-Se modifica la letra e) por el art. 1.2 del Real Decreto-ley 7/2019, de 1 de marzo. [Ref. BOE-A-2019-3108](https://www.boe.es/buscar/act.php?id=BOE-A-2019-3108#ap)
-
-Téngase en cuenta, para los contratos celebrados con anterioridad, lo dispuesto en la disposición transitoria 1 del citado Real Decreto-ley.
-
-Se deja sin efecto la modificación de la letra e) por Resolución de 22 de enero de 2019 que publica el Acuerdo del Congreso de los Diputados por el que se deroga el Real Decreto-ley 21/2018, de 14 de diciembre. [Ref. BOE-A-2019-799](https://www.boe.es/buscar/doc.php?id=BOE-A-2019-799)
-
-Se modifica la letra e) por el art. 1.2 del Real Decreto-ley 21/2018, de 14 de diciembre. [Ref. BOE-A-2018-17293](https://www.boe.es/buscar/act.php?id=BOE-A-2018-17293#ap)
-
-Téngase en cuenta, para los contratos celebrados con anterioridad, lo dispuesto en la disposición transitoria 1 del citado Real Decreto-ley.
-
-Se añade la letra e) por el art. 1.2 de la Ley 4/2013, de 4 de junio. [Ref. BOE-A-2013-5941](https://www.boe.es/buscar/doc.php?id=BOE-A-2013-5941).
+f) La cesión de uso de habitaciones o estancias de una vivienda que realicen las entidades del tercer sector de acción social, en el marco de programas de acogida, inclusión o alojamiento de personas en situación de vulnerabilidad, sin finalidad lucrativa y por el tiempo de duración del programa.
