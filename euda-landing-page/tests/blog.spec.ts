@@ -28,7 +28,7 @@ test("each market only serves its own articles", async ({ page }) => {
     expect((await page.goto(UK + esPost))!.status()).toBe(404);
     await page.goto(UK + "/");
     await page.locator("footer").getByRole("link", { name: "Blog" }).click();
-    await page.locator(".eu-posts a").first().click();
+    await page.locator(`.eu-posts a[href="${ukPost}"]`).first().click();
     await expect(page).toHaveURL(UK + ukPost);
     await expect(page.locator(".eu-byline time")).toHaveText(/^Updated \d{1,2} [A-Z][a-z]+ \d{4}$/);
 });
