@@ -105,7 +105,8 @@
         "privacy": "Privacidad",
         "contact": "Contacto",
         "copyright": "© 2026 Euda",
-        "legalLinks": "Información legal"
+        "legalLinks": "Información legal",
+        "blog": "Blog"
     },
     "legal": {
         "updated": "Actualizado el 15 de diciembre de 2026",
@@ -388,5 +389,28 @@
         "replacePdf": "Cambiar a PDF",
         "addPages": "Añadir páginas",
         "reviewNotice": "Usa una copia ficticia o totalmente anonimizada. Al solicitar la revisión, aceptas enviarla a Anthropic para su análisis con IA. El plazo habitual de conservación es de hasta 30 días, con excepciones."
+    },
+    "blog": {
+        "by": "Por Euda",
+        "updated": "Actualizado el {date}",
+        "reviewedBy": "Revisado por {name}",
+        "more": "Más artículos",
+        "ctaBody": "Euda es un proyecto hecho por inquilinos, para inquilinos. Apúntate a la lista de espera y te avisaremos cuando lleguemos a tu ciudad.",
+        "disclosure": "Este artículo se ha redactado con ayuda de IA a partir de las fuentes oficiales enlazadas. Es información general, no asesoramiento jurídico.",
+        "tool": {
+            "contract": "Revisa gratis tu contrato de alquiler",
+            "tax": "Mira a dónde van tus impuestos"
+        },
+        "llms": {
+            "tools": "Herramientas gratuitas",
+            "disclosure": "Los artículos se redactan con ayuda de IA a partir de fuentes oficiales, enlazadas en cada uno. Son información general, no asesoramiento jurídico."
+        },
+        "es": {
+            "title": "Alquilar en Madrid",
+            "metaTitle": "Alquilar en Madrid: guías para inquilinos | Euda",
+            "intro": "Respuestas claras sobre el alquiler en Madrid, comprobadas con la ley vigente.",
+            "ctaTitle": "¿Vives de alquiler en Madrid?",
+            "llms": "Euda está creando un servicio para que los inquilinos en España saquen más partido a su alquiler. Aún no se ha lanzado: hay una lista de espera, que empieza por Madrid."
+        }
     }
 }
