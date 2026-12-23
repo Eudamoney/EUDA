@@ -17,7 +17,7 @@ export const ReportSchema = z.object({
     leaseType: z
         .enum(["primary_residence", "temporary", "room", "non_residential", "unknown"])
         .describe(
-            "primary_residence = a tenancy of the tenant's main home (Spain: vivienda habitual, LAU Title II; England: assured periodic tenancy); temporary = seasonal, holiday or other short let that is not the main home (Spain: temporada); room = room only, lodger or licence; non_residential = shop, office or other non-home use; unknown.",
+            "primary_residence = a tenancy of the tenant's main home (Spain: vivienda habitual, LAU Title II; England: assured periodic tenancy); temporary = seasonal, holiday or other short let that is not the main home (Spain: temporada); room = room only, lodger or licence (Spain: a room rented as the tenant's home, which the LAU also protects since 8 October 2026); non_residential = shop, office or other non-home use; unknown.",
         ),
     leaseTypeExplanation: z.string().describe("One or two sentences: why this type, and why it matters for the tenant."),
     verdict: z.enum(["looks_fair", "some_concerns", "serious_concerns"]),

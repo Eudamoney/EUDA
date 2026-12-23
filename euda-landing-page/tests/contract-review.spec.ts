@@ -117,8 +117,9 @@ test("maps only supported provisions to official sources in the correct jurisdic
     const boe = "https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003";
     expect(lawReferences("es", "Artículos 6 y 9.1 de la LAU; LAU art. 6; Article 36 of the Ley 29/1994.").map(r => r.href))
         .toEqual([boe + "#a6", boe + "#a9", boe + "#a36"]);
-    expect(lawReferences("es", "RDL 6/2022 art. 46; Ley 12/1997 (Madrid) art. 3; IRAV").map(r => r.href)).toEqual([
-        "https://www.boe.es/buscar/act.php?id=BOE-A-2022-4972#a4-8",
+    expect(lawReferences("es", "RDL 29/2026 disposición final quinta; Art. 21 bis LAU; Ley 12/1997 (Madrid) art. 3; IRAV").map(r => r.href)).toEqual([
+        "https://www.boe.es/buscar/act.php?id=BOE-A-2026-20823#df-5",
+        boe + "#a2-2",
         "https://www.boe.es/buscar/act.php?id=BOE-A-1998-7942#a3",
         "https://www.boe.es/buscar/doc.php?id=BOE-A-2024-26685",
     ]);
@@ -126,7 +127,7 @@ test("maps only supported provisions to official sources in the correct jurisdic
         .toEqual([212, 213, 214, 215].map(n => "https://www.legislation.gov.uk/ukpga/2004/34/section/" + n));
     expect(lawReferences("uk", "Housing Act 1988, s.4B; Landlord & Tenant Act 1985 section 11; Renters’ Rights Act 2025, s.56").map(r => r.href))
         .toEqual(["1988/50/section/4B", "1985/70/section/11", "2025/26/section/56"].map(path => "https://www.legislation.gov.uk/ukpga/" + path));
-    for (const citation of ["Housing Act 1988, s.4B", "Art. 21 bis LAU", "LAU art. 42", "LAU art. 21.99", "LAU art. 6 https://example.org", "STS 123/2020"]) {
+    for (const citation of ["Housing Act 1988, s.4B", "Art. 22 bis LAU", "LAU disposición transitoria novena", "LAU art. 42", "LAU art. 21.99", "LAU art. 6 https://example.org", "STS 123/2020"]) {
         expect(lawReferences("es", citation)).toEqual([{ label: citation }]);
     }
     for (const citation of ["LAU art. 21", "Housing Act 2004, s.999", "Housing Act 2004, s.213(99)", "Tenant Fees Act 2019, Sch. 1 para 30", "https://example.org"]) {
@@ -160,7 +161,7 @@ async function showReport(page: Page, path: string, lawReference: string) {
 test("a Spanish finding links to both BOE editions and keeps unknown citations as text", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await showReport(page, "/contract-review", "LAU art. 36.1; Art. 6 de la LAU; STS sin identificar");
-    await expect(page.locator(".cr-verdict")).toContainText("25 de mayo de 2023");
+    await expect(page.locator(".cr-verdict")).toContainText("13 de noviembre de 2026");
     await expect(page.locator(".cr-term").nth(1)).toContainText("1 mes");
     await page.getByRole("link", { name: "2 puntos a revisar" }).press("Enter");
     await expect(page.locator("#review-findings")).toBeFocused();
@@ -170,9 +171,24 @@ test("a Spanish finding links to both BOE editions and keeps unknown citations a
     await expect(current).toHaveAttribute("href", "https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003#a36");
     await expect(current).toHaveAttribute("target", "_blank");
     await expect(current).toHaveAttribute("rel", "noopener noreferrer");
-    await expect(sources.getByRole("link", { name: /Versión de 2023 LAU art\. 36/ }))
-        .toHaveAttribute("href", "https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003&p=20230525&tn=1#a36");
+    await expect(sources.getByRole("link", { name: /Versión de noviembre de 2026 LAU art\. 36/ }))
+        .toHaveAttribute("href", "https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003&p=20261113&tn=1#a36");
     await expect(sources.getByText("STS sin identificar")).toBeVisible();
+});
+
+test("October 2026 citations link to the right BOE text, including older wording", async ({ page }) => {
+    await showReport(page, "/contract-review", [
+        "LAU art. 9 bis.1", "LAU art. 20.5", "LAU art. 20.6", "LAU disposición transitoria octava", "RDL 29/2026 disposición final sexta",
+        "LAU art. 11 (redacción anterior)", "LAU art. 20.5 (redacción anterior)", "LAU disposición adicional undécima",
+    ].join("; "));
+    const lau = "https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003";
+    const links = await page.locator(".cr-source").evaluateAll(all => all.map(a => a.getAttribute("href")));
+    expect(links).toEqual([
+        `${lau}#a9-2`, `${lau}#a20`, `${lau}#dt-2`, "https://www.boe.es/buscar/act.php?id=BOE-A-2026-20823#df-6",
+        `${lau}&p=20230525&tn=1#a11`, `${lau}#da`,
+    ]);
+    // Paragraphs that don't exist in that wording stay as plain text.
+    await expect(page.locator(".cr-citation")).toHaveText(["LAU art. 20.6", "LAU art. 20.5 (redacción anterior)"]);
 });
 
 test("English on the Spanish site retains BOE links, copy feedback and all changes when printing", async ({ page }) => {

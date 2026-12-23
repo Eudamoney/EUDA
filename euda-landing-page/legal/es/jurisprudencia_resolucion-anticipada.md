@@ -4,8 +4,12 @@
 
 - Art. 11 LAU: Desistimiento del contrato por el arrendatario
 - Art. 27 LAU: Incumplimiento de obligaciones
-- Art. 28 LAU: Cesión y subarriendo como causa de resolución
+- Art. 28 LAU: Extinción del arrendamiento
 - Art. 6 LAU: Nulidad de cláusulas que perjudiquen al arrendatario
+
+## Cambio del 8 de octubre de 2026
+
+El Real Decreto-ley 29/2026 modificó el artículo 11 de la LAU. En los contratos firmados desde esa fecha, el desistimiento con los requisitos legales no da derecho a ninguna indemnización (art. 11.3 LAU). La indemnización pactada que se describe abajo solo puede ser válida en contratos firmados antes, según la redacción anterior del artículo 11.
 
 ## Sentencias relevantes
 
@@ -24,11 +28,11 @@ La jurisprudencia ha consolidado los siguientes criterios:
 1. **Requisitos del desistimiento válido**:
    - Permanencia mínima de 6 meses
    - Preaviso al arrendador con al menos 30 días de antelación
-   - Cumplimiento de estos requisitos extingue el contrato sin penalización, salvo pacto en contrario
+   - Cumplimiento de estos requisitos extingue el contrato sin penalización, salvo pacto en contrario en contratos anteriores al 8 de octubre de 2026
 
-2. **Indemnización pactada**: Las partes pueden pactar una indemnización equivalente a una mensualidad de renta en vigor por cada año de contrato que reste por cumplir, prorrateándose los periodos inferiores al año. Este es el límite máximo que la jurisprudencia considera válido.
+2. **Indemnización pactada (solo contratos firmados antes del 8 de octubre de 2026)**: Las partes pueden pactar una indemnización equivalente a una mensualidad de renta en vigor por cada año de contrato que reste por cumplir, prorrateándose los periodos inferiores al año. Este es el límite máximo que la jurisprudencia considera válido.
 
-3. **Nulidad de penalizaciones excesivas**: Las cláusulas de indemnización por desistimiento que excedan el parámetro legal (una mensualidad por año restante) son nulas conforme al artículo 6 de la LAU. No pueden pactarse:
+3. **Nulidad de penalizaciones excesivas (misma redacción anterior)**: Las cláusulas de indemnización por desistimiento que excedan el parámetro legal (una mensualidad por año restante) son nulas conforme al artículo 6 de la LAU. No pueden pactarse:
    - Preaviso obligatorio superior a 30 días con penalización por incumplimiento
    - Penalizaciones superiores a una mensualidad por año restante
    - Pérdida de la fianza como sanción por desistimiento

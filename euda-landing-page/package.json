@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:ui": "playwright test",
-    "check:blog": "node scripts/check-blog.mjs"
+    "check:blog": "node scripts/check-blog.mjs",
+    "update:law-es": "node scripts/update-spanish-law.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

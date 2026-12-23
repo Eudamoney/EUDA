@@ -41,9 +41,9 @@ El Tribunal Supremo confirmó que las cláusulas penales en contratos de arrenda
 
 2. **Cláusulas frecuentemente declaradas nulas**:
    - Renuncia a la prórroga legal (arts. 9-10 LAU)
-   - Renuncia al derecho de tanteo y retracto (art. 25 LAU)
-   - Depósitos superiores a 2 mensualidades adicionales cuando el arrendador es persona jurídica (art. 36.5 LAU tras Ley 12/2023)
-   - Repercusión de gastos de gestión inmobiliaria al arrendatario cuando el arrendador es persona jurídica (art. 20.1 LAU)
+   - Renuncia al derecho de tanteo y retracto, en contratos firmados desde el 8 de octubre de 2026 (art. 25.8 LAU; la redacción anterior permitía pactarla)
+   - Garantías adicionales superiores a 2 mensualidades en contratos de hasta 5 años, o 7 si el arrendador es persona jurídica (art. 36.5 LAU)
+   - Repercusión de gastos de gestión inmobiliaria o de formalización al arrendatario, sea quien sea el arrendador (art. 20.2 LAU; art. 20.1 en la redacción anterior al 8 de octubre de 2026)
    - Renuncia a la indemnización por obras de mejora (art. 22 LAU)
 
 3. **Moderación de cláusulas penales**: Art. 1154 CC permite al juez moderar equitativamente la pena cuando la obligación se haya cumplido parcialmente.
