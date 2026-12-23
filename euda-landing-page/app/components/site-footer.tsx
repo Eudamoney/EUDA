@@ -11,6 +11,7 @@ export function SiteFooter({ market, locale }: { market: Market; locale: string 
                 <a href={localePath(market, locale)}><Wordmark /></a>
                 <small>{t("copyright")}</small>
                 <nav aria-label={t("legalLinks")}>
+                    <a href={localePath(market, locale, "/blog")}>{t("blog")}</a>
                     <a href={localePath(market, locale, "/terms")}>{t("terms")}</a>
                     <a href={localePath(market, locale, "/privacy")}>{t("privacy")}</a>
                     <a href="mailto:hello@euda.dev">{t("contact")}</a>

@@ -36,7 +36,7 @@
     },
     "journey": {
         "label": "How it works",
-        "title": "Your Rent\u00a0Pot, explained.",
+        "title": "Your Rent Pot, explained.",
         "sources": {
             "title": "Where does the money come from?",
             "body": "When you switch energy or broadband through Euda, the provider may pay us a commission. We plan to put part of that commission into your Rent Pot. You keep any savings on your bills, too."
@@ -105,7 +105,8 @@
         "privacy": "Privacy",
         "contact": "Contact",
         "copyright": "© 2026 Euda",
-        "legalLinks": "Legal information"
+        "legalLinks": "Legal information",
+        "blog": "Blog"
     },
     "legal": {
         "updated": "Last updated 15 December 2026",
@@ -409,5 +410,35 @@
         "replacePdf": "Switch to PDF",
         "addPages": "Add pages",
         "reviewNotice": "Use a fictional or fully anonymised copy. By requesting a check, you agree to send it to Anthropic for AI analysis. Standard retention is up to 30 days, with exceptions."
+    },
+    "blog": {
+        "by": "By Euda",
+        "updated": "Updated {date}",
+        "reviewedBy": "Reviewed by {name}",
+        "more": "More articles",
+        "ctaBody": "Euda is being built by renters, for renters. Join the waitlist and we’ll tell you when we launch in your city.",
+        "disclosure": "This article was drafted with AI from the official sources linked above. It is general information, not legal advice.",
+        "tool": {
+            "contract": "Check your rental contract for free",
+            "tax": "See where your taxes go"
+        },
+        "llms": {
+            "tools": "Free tools",
+            "disclosure": "Articles are drafted with AI from official sources, which each one links to. They are general information, not legal advice."
+        },
+        "uk": {
+            "title": "Renting in London",
+            "metaTitle": "Renting in London: guides for renters | Euda",
+            "intro": "Clear answers about renting in London, checked against current law in England.",
+            "ctaTitle": "Renting in London?",
+            "llms": "Euda is building a service that helps renters in the UK get more from their rent. It has not launched yet: there is a waitlist, starting with London. Its guides cover renting law in England."
+        },
+        "es": {
+            "title": "Renting in Madrid",
+            "metaTitle": "Renting in Madrid: guides for renters | Euda",
+            "intro": "Clear answers about renting in Madrid, checked against current Spanish law.",
+            "ctaTitle": "Renting in Madrid?",
+            "llms": "Euda is building a service that helps renters in Spain get more from their rent. It has not launched yet: there is a waitlist, starting with Madrid."
+        }
     }
 }

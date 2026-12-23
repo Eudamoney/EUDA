@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     // The contract review reads the Spanish law files at runtime: ship them with that route.
     outputFileTracingIncludes: {
         '/api/contract-review': ['./legal/es/**/*', './legal/uk/**/*'],
+        // Blog articles are read at runtime too, by the blog pages, sitemap, feed and llms.txt.
+        '/**': ['./content/blog/**/*'],
     },
     async rewrites() {
         const taxCalcUrl = process.env.TAX_CALCULATOR_URL || 'https://euda-5gdk.vercel.app';

@@ -59,8 +59,10 @@ function ShareButton({ share }: { share: ShareTool }) {
     );
 }
 
-export function Header({ path = "/", share, onLocaleChange }: {
+export function Header({ path = "/", localePaths, share, onLocaleChange }: {
     path?: string;
+    /** Full paths for languages where the page's address differs, such as a translated blog article. */
+    localePaths?: Partial<Record<Locale, string>>;
     share?: ShareTool;
     onLocaleChange?: (locale: Locale) => void;
 }) {
@@ -100,7 +102,7 @@ export function Header({ path = "/", share, onLocaleChange }: {
             );
         }
         return (
-            <a hrefLang={lang} lang={lang} href={localePath(market, lang, path)} aria-current={current ? "page" : undefined}>
+            <a hrefLang={lang} lang={lang} href={localePaths?.[lang] ?? localePath(market, lang, path)} aria-current={current ? "page" : undefined}>
                 {label}
             </a>
         );
