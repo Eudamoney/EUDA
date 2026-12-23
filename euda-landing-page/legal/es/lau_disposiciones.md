@@ -5,6 +5,10 @@
 - **Norma**: Ley 29/1994, de 24 de noviembre, de Arrendamientos Urbanos
 - **Última consolidación**: 13/11/2026 (incluye el Real Decreto-ley 29/2026, en vigor desde el 08/10/2026)
 
+### Disposición adicional undécima. Índice de referencia para la actualización anual de los contratos de arrendamiento de vivienda.
+
+El Instituto Nacional de Estadística definirá, antes del 31 de diciembre de 2024, un índice de referencia para la actualización anual de los contratos de arrendamiento de vivienda que se fijará como límite de referencia a los efectos del artículo 18 de esta ley, con el objeto de evitar incrementos desproporcionados en la renta de los contratos de arrendamiento.
+
 ### Disposición adicional duodécima. Respecto a la legislación autonómica.
 
 1. La presente ley se dicta al amparo de la competencia exclusiva que el artículo 149.1.8.º de la Constitución Española otorga al Estado en materia de legislación civil, sin perjuicio de la conservación, modificación y desarrollo por las comunidades autónomas de los derechos civiles, forales o especiales, allí donde existan, como en la Comunidad Autónoma de Cataluña, y sin perjuicio, asimismo, de las competencias de las comunidades autónomas en materia de vivienda y de las normas dictadas por las mismas en ejercicio de las competencias anteriormente mencionadas.

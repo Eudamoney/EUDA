@@ -3,6 +3,7 @@
 ## Metadata
 - **Fuente**: BOE-A-1994-26003, versión anterior al Real Decreto-ley 29/2026
 - **Uso**: solo para contratos firmados antes del 08/10/2026. Se incluyen únicamente los párrafos que el Real Decreto-ley 29/2026 sustituyó o suprimió; el resto de cada artículo no cambió.
+- **Nota sobre el artículo 18**: el tope del IPC ya no es el límite de las actualizaciones de la renta. Para vivienda habitual el límite es el IRAV, también en contratos anteriores (LAU, disposición adicional undécima; Ley 12/2023, disposición transitoria cuarta).
 
 ### Artículo 2. Arrendamiento de vivienda.
 

@@ -6,6 +6,7 @@ import path from "node:path";
 const out = path.join(import.meta.dirname, "..", "legal", "es");
 const LAU = "BOE-A-1994-26003";
 const DECREE = "BOE-A-2026-20823";
+const HOUSING_LAW = "BOE-A-2023-12203";
 const IN_FORCE = "20261008"; // The decree's entry into force.
 
 const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
@@ -29,7 +30,7 @@ async function load(id) {
     return blocks;
 }
 
-const [lau, decree] = await Promise.all([load(LAU), load(DECREE)]);
+const [lau, decree, housing] = await Promise.all([load(LAU), load(DECREE), load(HOUSING_LAW)]);
 const pick = (blocks, id) => {
     const versions = blocks.get(id);
     if (!versions?.length) throw new Error(`The BOE text has no block "${id}": check its ids`);
@@ -54,7 +55,7 @@ save("lau_titulo-i-ambito.md", ["# LAU. Título I. Ámbito de la Ley", metadata,
 save("lau_titulo-ii-arrendamientos-vivienda.md", ["# LAU. Título II. De los arrendamientos de vivienda", metadata,
     ...chapters.flatMap(([title, articles]) => [`## ${title}`, ...articles.map((n) => current(lau, article(n)))])]);
 save("lau_titulo-iv-disposiciones-comunes.md", ["# LAU. Título IV. Disposiciones comunes", metadata, ...[36, 37].map((n) => current(lau, article(n)))]);
-save("lau_disposiciones.md", ["# LAU. Disposiciones adicionales y transitorias", metadata, ...["da-2", "dt", "dt-2"].map((id) => current(lau, id))]);
+save("lau_disposiciones.md", ["# LAU. Disposiciones adicionales y transitorias", metadata, ...["da", "da-2", "dt", "dt-2"].map((id) => current(lau, id))]);
 
 // What the decree replaced: only the paragraphs that no longer read the same.
 const replaced = [2, 3, 4, 5, 7, 10, 11, 17, 18, 20, 21, 25, 27, 36, 37].flatMap((n) => {
@@ -67,7 +68,7 @@ const replaced = [2, 3, 4, 5, 7, 10, 11, 17, 18, 20, 21, 25, 27, 36, 37].flatMap
 });
 save("lau_redaccion-anterior-a-8-octubre-2026.md", [
     "# LAU. Redacción ANTERIOR al 8 de octubre de 2026 (ya no vigente para contratos nuevos)",
-    `## Metadata\n- **Fuente**: ${LAU}, versión anterior al Real Decreto-ley 29/2026\n- **Uso**: solo para contratos firmados antes del 08/10/2026. Se incluyen únicamente los párrafos que el Real Decreto-ley 29/2026 sustituyó o suprimió; el resto de cada artículo no cambió.`,
+    `## Metadata\n- **Fuente**: ${LAU}, versión anterior al Real Decreto-ley 29/2026\n- **Uso**: solo para contratos firmados antes del 08/10/2026. Se incluyen únicamente los párrafos que el Real Decreto-ley 29/2026 sustituyó o suprimió; el resto de cada artículo no cambió.\n- **Nota sobre el artículo 18**: el tope del IPC ya no es el límite de las actualizaciones de la renta. Para vivienda habitual el límite es el IRAV, también en contratos anteriores (LAU, disposición adicional undécima; Ley 12/2023, disposición transitoria cuarta).`,
     ...replaced]);
 
 save("decretos-ley_29-2026-medidas-alquiler.md", ["# Real Decreto-ley 29/2026, de 6 de octubre. Medidas extraordinarias sobre alquiler de vivienda",
@@ -76,5 +77,7 @@ save("decretos-ley_29-2026-medidas-alquiler.md", ["# Real Decreto-ley 29/2026, d
         // The BOE appends its editorial notes to this block as ordinary text in some versions.
         const { paragraphs } = pick(decree, id).at(-1);
         return section(paragraphs.filter((p) => !/^(Téngase en cuenta|Véase|Se modifica|Se deja)/.test(p)));
-    })]);
+    }),
+    // Which rent-update limit contracts older than the housing law follow, as the decree rewrote it.
+    `## Ley 12/2023, de 24 de mayo, por el derecho a la vivienda (${HOUSING_LAW})`, current(housing, "dt-4")]);
 console.log(`LAU as updated on ${date(latest)}`);

@@ -24,3 +24,13 @@ La persona arrendataria de un contrato de alquiler de vivienda sujeto a la Ley 2
 a) En el caso de que la renta sea superior al límite máximo del precio aplicable conforme al sistema de índices de precios de referencia, no procederá la aplicación de incremento alguno de la renta.
 
 b) En los demás casos, el incremento de la renta será el que resulte del nuevo pacto entre las partes. En ausencia de este nuevo pacto entre las partes, el incremento de la renta a aplicar no podrá ser superior al dos por ciento.
+
+## Ley 12/2023, de 24 de mayo, por el derecho a la vivienda (BOE-A-2023-12203)
+
+### Disposición transitoria cuarta. Régimen de los contratos de arrendamiento celebrados con anterioridad a la entrada en vigor de esta ley.
+
+1. Los contratos de arrendamientos sometidos a la Ley 29/1994, de 24 de noviembre, de Arrendamientos Urbanos, celebrados con anterioridad a la entrada en vigor de esta ley, serán susceptibles de prórroga de conformidad con lo dispuesto en el artículo 10 de dicha ley, en la redacción introducida por la presente ley, y se actualizarán con el límite máximo aplicable de acuerdo con la disposición adicional undécima introducida por esta ley, y la redacción dada al artículo 18.1 de la Ley 29/1994, de 24 de noviembre, en la redacción dada por el Real Decreto-ley 29/2026, de 6 de octubre, por el que se adoptan medidas urgentes para la protección de la función social de la vivienda y la ampliación de la oferta de vivienda asequible, por el que se adoptan medidas urgentes en materia de vivienda para dar respuesta a la emergencia habitacional. En todo lo demás, el régimen jurídico de estos contratos será el que estuviese vigente en el momento de su celebración.
+
+2. Sin perjuicio de lo dispuesto en el apartado anterior, cuando las partes lo acuerden y no resulte contrario a las previsiones legales, los contratos preexistentes podrán adaptarse al régimen jurídico establecido en esta ley.
+
+3. Con independencia de lo previsto en los apartados anteriores, la regulación introducida en esta ley no afectará a las diferentes medidas de aplicación extraordinaria a los contratos vigentes de arrendamiento de vivienda y, en particular, la recogida en el artículo 46 del Real Decreto-ley 6/2022, de 29 de marzo, por el que se adoptan medidas urgentes en el marco del Plan Nacional de respuesta a las consecuencias económicas y sociales de la guerra en Ucrania, que resultarán de aplicación en los términos en los que se encuentren reguladas.

@@ -179,13 +179,13 @@ test("a Spanish finding links to both BOE editions and keeps unknown citations a
 test("October 2026 citations link to the right BOE text, including older wording", async ({ page }) => {
     await showReport(page, "/contract-review", [
         "LAU art. 9 bis.1", "LAU art. 20.5", "LAU art. 20.6", "LAU disposición transitoria octava", "RDL 29/2026 disposición final sexta",
-        "LAU art. 11 (redacción anterior)", "LAU art. 20.5 (redacción anterior)",
+        "LAU art. 11 (redacción anterior)", "LAU art. 20.5 (redacción anterior)", "LAU disposición adicional undécima",
     ].join("; "));
     const lau = "https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003";
     const links = await page.locator(".cr-source").evaluateAll(all => all.map(a => a.getAttribute("href")));
     expect(links).toEqual([
         `${lau}#a9-2`, `${lau}#a20`, `${lau}#dt-2`, "https://www.boe.es/buscar/act.php?id=BOE-A-2026-20823#df-6",
-        `${lau}&p=20230525&tn=1#a11`,
+        `${lau}&p=20230525&tn=1#a11`, `${lau}#da`,
     ]);
     // Paragraphs that don't exist in that wording stay as plain text.
     await expect(page.locator(".cr-citation")).toHaveText(["LAU art. 20.6", "LAU art. 20.5 (redacción anterior)"]);

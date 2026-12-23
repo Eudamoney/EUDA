@@ -58,6 +58,7 @@ const previousLauParagraphs: Record<string, number> = {
 // BOE fragments that don't follow the article number.
 const lauFragments: Record<string, string> = { "9 bis": "a9-2", "21 bis": "a2-2" };
 const dispositions: { pattern: RegExp; label: string; path: string; fragment: string }[] = [
+    { pattern: /adicional (?:und[ée]cima|11\.?ª?)/i, label: "LAU disposición adicional undécima", path: "LAU", fragment: "da" },
     { pattern: /adicional (?:duod[ée]cima|12\.?ª?)/i, label: "LAU disposición adicional duodécima", path: "LAU", fragment: "da-2" },
     { pattern: /transitoria (?:s[ée]ptima|7\.?ª?)/i, label: "LAU disposición transitoria séptima", path: "LAU", fragment: "dt" },
     { pattern: /transitoria (?:octava|8\.?ª?)/i, label: "LAU disposición transitoria octava", path: "LAU", fragment: "dt-2" },
